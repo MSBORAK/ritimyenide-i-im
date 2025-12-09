@@ -257,7 +257,7 @@ export default function AppSettingsScreen({ navigation }: AppSettingsScreenProps
             📱 {t('settings.manageAppInfo')}
           </Text>
           <View style={dynamicStyles.versionBadge}>
-            <Text style={dynamicStyles.versionBadgeText}>v1.0.0</Text>
+            <Text style={dynamicStyles.versionBadgeText}>v1.0.1</Text>
           </View>
         </View>
 
