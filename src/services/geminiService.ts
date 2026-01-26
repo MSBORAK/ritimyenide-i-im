@@ -230,7 +230,11 @@ Günlük yazısı:
 ${diaryText}
 
 Lütfen samimi, sıcak ve destekleyici bir ton kullan. Türkçe cevap ver. 
-ÖNEMLİ: Mesajın sonunda imza, isim veya "Uzman Psikolog", "Yaşam Koçu" gibi unvanlar ekleme. Sadece analiz ve önerilerini paylaş.
+ÖNEMLİ: 
+- Mesajın sonunda imza, isim veya "Uzman Psikolog", "Yaşam Koçu" gibi unvanlar ekleme. Sadece analiz ve önerilerini paylaş.
+- Cevabın uzunluğu 150-250 kelime arasında olsun. Çok kısa veya çok uzun olmasın.
+- Her analiz benzer uzunlukta ve tutarlı olsun.
+- 3-4 paragraf halinde yaz, her paragraf 2-3 cümle olsun.
   `;
 
   return await generateText(prompt);

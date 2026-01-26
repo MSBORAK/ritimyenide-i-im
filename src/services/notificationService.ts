@@ -48,15 +48,18 @@ const getSystemSound = () => {
 // Debug: Ses stratejisi
 if (__DEV__) console.log('🎵 Sound Strategy: Using system sounds only');
 
-// Bildirim davranışını ayarla
+// Bildirim davranışını ayarla - iOS kilit ekranı için önemli
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
+  handleNotification: async (notification) => {
+    // iOS'ta kilit ekranında görünmesi için tüm ayarlar açık olmalı
+    return {
+      shouldShowAlert: true, // Bildirim göster
+      shouldPlaySound: true, // Ses çal
+      shouldSetBadge: true, // Badge göster
+      shouldShowBanner: true, // Banner göster (iOS'ta önemli)
+      shouldShowList: true, // Bildirim listesinde göster
+    };
+  },
 });
 
 export interface NotificationSettings {
@@ -119,23 +122,37 @@ export const requestNotificationPermissions = async (): Promise<boolean> => {
     return false;
   }
 
-  // Android için tek kanal oluştur
+  // Android için kanallar oluştur
   if (Platform.OS === 'android') {
-    // Dil kontrolü ile kanal adını ayarla
+    // Dil kontrolü ile kanal adlarını ayarla
     const userLanguage = await getCurrentLanguage();
-    const channelName = userLanguage === 'en' ? 'Daily Notifications' : 'Günlük Bildirimleri';
+    const defaultChannelName = userLanguage === 'en' ? 'Daily Notifications' : 'Günlük Bildirimleri';
+    const reminderChannelName = userLanguage === 'en' ? 'Reminder Alarms' : 'Hatırlatıcı Alarmları';
     
+    // Default kanal
     await Notifications.setNotificationChannelAsync('default', {
-      name: channelName,
+      name: defaultChannelName,
       importance: Notifications.AndroidImportance.MAX,
       lightColor: '#FF231F7C',
       sound: 'default',
-      enableVibrate: true, // Sistem titreşimi
+      enableVibrate: true,
       enableLights: true,
       showBadge: true,
     });
     
-    if (__DEV__) console.log('Android notification channel created successfully');
+    // Hatırlatıcı kanalı (alarm gibi)
+    await Notifications.setNotificationChannelAsync('reminder-alarms', {
+      name: reminderChannelName,
+      importance: Notifications.AndroidImportance.MAX,
+      lightColor: '#FF6B6B',
+      sound: 'default',
+      enableVibrate: true,
+      vibrationPattern: [0, 250, 250, 250], // Titreşim deseni
+      enableLights: true,
+      showBadge: true,
+    });
+    
+    if (__DEV__) console.log('Android notification channels created successfully');
   }
 
   return true;
@@ -1140,11 +1157,13 @@ export const scheduleReminderNotification = async (
   repeatDays?: number[] // 0-6 (Pazar-Pazartesi) - haftalık hatırlatıcılar için
 ): Promise<string> => {
   // Saat ve dakikayı parse et ve integer'a çevir
+  // Esnek format: "HH:MM" veya "HH:MM:SS" kabul et
   const timeParts = time.split(':');
-  if (timeParts.length !== 2) {
-    throw new Error(`Invalid time format: ${time}. Expected format: HH:MM`);
+  if (timeParts.length < 2 || timeParts.length > 3) {
+    throw new Error(`Invalid time format: ${time}. Expected format: HH:MM or HH:MM:SS`);
   }
   
+  // Sadece saat ve dakikayı al (saniye varsa yok say)
   const hour = Math.floor(Number(timeParts[0]));
   const minute = Math.floor(Number(timeParts[1]));
   
@@ -1251,10 +1270,27 @@ export const scheduleReminderNotification = async (
   }
 
   try {
+    // ÖNEMLİ: Bildirim izni kontrolü
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== 'granted') {
+      console.warn('⚠️ Notification permission not granted, requesting...');
+      const { status: newStatus } = await Notifications.requestPermissionsAsync({
+        ios: {
+          allowAlert: true,
+          allowBadge: true,
+          allowSound: true,
+        },
+      });
+      
+      if (newStatus !== 'granted') {
+        throw new Error('Notification permission not granted. Please enable notifications in Settings.');
+      }
+    }
+    
     const selectedSound = getSystemSound();
     
     if (__DEV__) {
-      console.log('🎵 Scheduling reminder notification (iOS):', { 
+      console.log('🎵 Scheduling reminder notification:', { 
         reminderId, 
         title, 
         body,
@@ -1262,24 +1298,56 @@ export const scheduleReminderNotification = async (
         repeatType, 
         date,
         trigger: JSON.stringify(trigger),
-        sound: selectedSound 
+        sound: selectedSound,
+        platform: Platform.OS
       });
     }
 
+    // Bildirim içeriğini iyileştir - saat bilgisini ekle
+    const timeDisplay = time || `${hour}:${minute.toString().padStart(2, '0')}`;
+    const enhancedBody = body.includes(timeDisplay) ? body : `${body}\n⏰ ${timeDisplay}`;
+    
+    // iOS için bildirim içeriği - sadece desteklenen özellikler (interruptionLevel ve categoryIdentifier kaldırıldı)
+    const iosContent: any = Platform.OS === 'ios' ? {
+      badge: 1, // iOS için badge göster
+    } : {};
+    
+    // Android için bildirim içeriği
+    const androidContent: any = Platform.OS === 'android' ? {
+      priority: Notifications.AndroidNotificationPriority.MAX,
+      channelId: 'reminder-alarms',
+    } : {};
+    
+    // iOS için bildirim içeriği - kilit ekranında görünmesi için
+    const notificationContent: any = {
+      title: `🔔 ${title}`, // Alarm emoji ekle
+      body: enhancedBody,
+      sound: selectedSound, // Ses mutlaka olmalı
+      data: { type: 'reminder', reminderId, category, time: timeDisplay },
+    };
+    
+    // iOS için ek özellikler
+    if (Platform.OS === 'ios') {
+      notificationContent.badge = 1;
+      // iOS'ta kilit ekranında görünmesi için ses ve badge önemli
+    }
+    
+    // Android için ek özellikler
+    if (Platform.OS === 'android') {
+      notificationContent.priority = Notifications.AndroidNotificationPriority.MAX;
+      notificationContent.channelId = 'reminder-alarms';
+    }
+    
     const notificationId = await Notifications.scheduleNotificationAsync({
       identifier: `reminder-${reminderId}`,
-      content: {
-        title,
-        body,
-        sound: selectedSound,
-        ...(Platform.OS === 'android' && { 
-          priority: Notifications.AndroidNotificationPriority.HIGH 
-        }),
-        data: { type: 'reminder', reminderId, category },
-      },
+      content: notificationContent,
       trigger,
     });
 
+    // Planlanan bildirimi doğrula
+    const scheduledNotifications = await Notifications.getAllScheduledNotificationsAsync();
+    const ourNotification = scheduledNotifications.find(n => n.identifier === `reminder-${reminderId}`);
+    
     if (__DEV__) {
       console.log('✅ Reminder notification scheduled successfully:', notificationId);
       console.log('📅 Trigger details:', {
@@ -1289,6 +1357,19 @@ export const scheduleReminderNotification = async (
         minute: (trigger as any).minute,
         repeats: (trigger as any).repeats,
       });
+      console.log('📋 Scheduled notification found:', ourNotification ? 'YES' : 'NO');
+      if (ourNotification) {
+        console.log('📋 Notification content:', {
+          title: ourNotification.content.title,
+          body: ourNotification.content.body,
+          trigger: ourNotification.trigger,
+        });
+      }
+      console.log('📊 Total scheduled notifications:', scheduledNotifications.length);
+    }
+    
+    if (!ourNotification) {
+      console.warn('⚠️ Warning: Notification was scheduled but not found in scheduled list');
     }
     
     return notificationId;

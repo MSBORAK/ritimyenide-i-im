@@ -59,7 +59,7 @@ interface DashboardScreenProps {
 }
 
 const DashboardScreen = React.memo(function DashboardScreen({ navigation }: DashboardScreenProps) {
-  const { user } = useAuth();
+  const { user, isAnonymous } = useAuth();
   const { currentTheme } = useTheme();
   const { t, currentLanguage } = useLanguage();
   
@@ -2477,7 +2477,9 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
   const healthRecommendations = getHealthRecommendations();
   const streakBadges = getStreakBadges();
 
-  const displayName = profile?.full_name || user?.displayName || user?.email || 'Sude';
+  const displayName = isAnonymous 
+    ? (currentLanguage === 'tr' ? 'Misafir' : 'Guest')
+    : (profile?.full_name || user?.displayName || user?.email || (currentLanguage === 'tr' ? 'Misafir' : 'Guest'));
   const greeting = getGreetingMessage(getUserTimezone(), currentLanguage as 'tr' | 'en');
 
   return (
@@ -2808,7 +2810,9 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
           {t('dashboard.headerSubtitle')}
         </Text>
         <Text style={dynamicStyles.userGreeting}>
-          {replaceNickname(greeting, user?.nickname || displayName)}
+          {replaceNickname(greeting, isAnonymous 
+            ? (currentLanguage === 'tr' ? 'Misafir' : 'Guest')
+            : (user?.nickname || displayName))}
         </Text>
         <Text style={dynamicStyles.userEmail}>{t('dashboard.howAreYou')}</Text>
       </View>

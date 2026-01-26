@@ -56,7 +56,8 @@ export default function ReminderCard({ reminder, style }: ReminderCardProps) {
       <View style={dynamicStyles.reminderContent}>
         <Text style={dynamicStyles.reminderTitle}>{reminder.title}</Text>
         <Text style={dynamicStyles.reminderTime}>
-          {reminder.time || '15 dk kaldı'}
+          ⏰ {reminder.time || '15 dk kaldı'}
+          {reminder.isActive && ' • 🔔 Bildirim aktif'}
         </Text>
       </View>
     </View>

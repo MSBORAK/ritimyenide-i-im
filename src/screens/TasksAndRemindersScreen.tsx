@@ -12,6 +12,7 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,6 +29,7 @@ import FocusMode from '../components/FocusMode';
 import { useAppTour } from '../hooks/useAppTour';
 import AppTour from '../components/AppTour';
 import { getButtonTextColor } from '../utils/colorUtils';
+import TimePicker from '../components/TimePicker';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -172,7 +174,7 @@ interface TasksAndRemindersScreenProps {
 export default function TasksAndRemindersScreen({ navigation }: TasksAndRemindersScreenProps) {
   const { user } = useAuth();
   const { currentTheme } = useTheme();
-  const { t } = useLanguage();
+  const { t, currentLanguage } = useLanguage();
   
   // App Tour
   const tour = useAppTour(navigation, 'Tasks');
@@ -574,22 +576,120 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       // Bildirim planla (sadece aktifse)
       if (newReminder.isActive) {
         try {
-          const { scheduleReminderNotification } = await import('../services/notificationService');
-          await scheduleReminderNotification(
-            newReminder.id,
-            newReminder.emoji + ' ' + newReminder.title,
-            newReminder.description || 'Hatırlatıcı zamanı!',
-            newReminder.time,
-            newReminder.repeatType,
-            newReminder.category,
-            newReminder.date,
-            newReminder.repeatDays
+          // Önce bildirim izinlerini kontrol et ve iste
+          const { requestNotificationPermissions } = await import('../services/notificationService');
+          const hasPermission = await requestNotificationPermissions();
+          
+          if (!hasPermission) {
+            // İzin yoksa kullanıcıyı uyar
+            Alert.alert(
+              currentLanguage === 'tr' ? '⚠️ Bildirim İzni Gerekli' : '⚠️ Notification Permission Required',
+              currentLanguage === 'tr' 
+                ? 'Hatırlatıcı bildirimlerini almak için bildirim izni vermeniz gerekiyor. Ayarlar > Rhythm > Bildirimler bölümünden izin verebilirsiniz.'
+                : 'You need to grant notification permission to receive reminder notifications. You can enable it in Settings > Rhythm > Notifications.',
+              [
+                { text: currentLanguage === 'tr' ? 'Tamam' : 'OK' }
+              ]
+            );
+          } else {
+            // İzin varsa bildirimi planla
+            const { scheduleReminderNotification, sendLocalNotification } = await import('../services/notificationService');
+            
+            // Bildirimi planla
+            const notificationId = await scheduleReminderNotification(
+              newReminder.id,
+              newReminder.emoji + ' ' + newReminder.title,
+              newReminder.description || 'Hatırlatıcı zamanı!',
+              newReminder.time,
+              newReminder.repeatType,
+              newReminder.category,
+              newReminder.date,
+              newReminder.repeatDays
+            );
+            console.log('✅ Reminder notification scheduled with ID:', notificationId);
+            
+            // Test için: Eğer saat geçmişse veya çok yakınsa, hemen bir test bildirimi gönder
+            const [testHour, testMinute] = newReminder.time.split(':').map(Number);
+            const testTime = new Date();
+            testTime.setHours(testHour, testMinute, 0, 0);
+            const now = new Date();
+            const timeDiff = testTime.getTime() - now.getTime();
+            
+            // Eğer bildirim 2 dakikadan fazla sonraysa, test bildirimi gönder
+            if (timeDiff > 2 * 60 * 1000) {
+              // Test bildirimi gönder (kullanıcıya bildirimin çalıştığını göster)
+              await sendLocalNotification(
+                currentLanguage === 'tr' ? '🔔 Hatırlatıcı Planlandı' : '🔔 Reminder Scheduled',
+                currentLanguage === 'tr' 
+                  ? `${newReminder.title} - ${newReminder.time} saatinde bildirim gelecek`
+                  : `${newReminder.title} - You'll receive a notification at ${newReminder.time}`,
+                'default'
+              );
+            }
+            
+            // Başarı mesajı göster - bildirim planlandı
+            const timeDisplay = newReminder.time || '09:00';
+            const repeatText = newReminder.repeatType === 'daily' 
+              ? (currentLanguage === 'tr' ? 'her gün' : 'daily')
+              : newReminder.repeatType === 'weekly'
+              ? (currentLanguage === 'tr' ? 'haftalık' : 'weekly')
+              : newReminder.repeatType === 'once'
+              ? (currentLanguage === 'tr' ? 'bir kez' : 'once')
+              : newReminder.repeatType;
+            
+            const successMessage = currentLanguage === 'tr'
+              ? `🔔 Hatırlatıcı eklendi!\n\n${newReminder.title}\n⏰ ${timeDisplay} - ${repeatText}\n\n📱 Bildirim nerede görünür?\n• Kilit ekranında\n• Bildirim merkezinde (yukarıdan aşağı kaydır)\n• Uygulama açıkken banner olarak\n\nBildirim bu saatte gelecek!`
+              : `🔔 Reminder added!\n\n${newReminder.title}\n⏰ ${timeDisplay} - ${repeatText}\n\n📱 Where will the notification appear?\n• On lock screen\n• In notification center (swipe down from top)\n• As a banner when app is open\n\nYou'll receive a notification at this time!`;
+            
+            // Toast veya alert göster
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            await soundService.playSuccess();
+            
+            // Başarı mesajı göster
+            Alert.alert(
+              currentLanguage === 'tr' ? '✅ Başarılı' : '✅ Success',
+              successMessage,
+              [{ text: currentLanguage === 'tr' ? 'Tamam' : 'OK' }]
+            );
+          }
+        } catch (notifError: any) {
+          console.error('❌ Error scheduling reminder notification:', notifError);
+          console.error('❌ Error details:', {
+            message: notifError?.message,
+            code: notifError?.code,
+            stack: notifError?.stack,
+            reminderId: newReminder.id,
+            time: newReminder.time,
+            repeatType: newReminder.repeatType,
+          });
+          
+          // Hata mesajı göster - daha detaylı
+          let errorMessage = '';
+          const errorMsg = notifError?.message || '';
+          
+          if (errorMsg.includes('permission') || errorMsg.includes('Permission')) {
+            errorMessage = currentLanguage === 'tr' 
+              ? 'Bildirim izni verilmedi. Ayarlar > Rhythm > Bildirimler bölümünden izin verebilirsiniz.'
+              : 'Notification permission not granted. You can enable it in Settings > Rhythm > Notifications.';
+          } else if (errorMsg.includes('time') || errorMsg.includes('invalid')) {
+            errorMessage = currentLanguage === 'tr'
+              ? `Geçersiz saat formatı: ${newReminder.time}. Lütfen "HH:MM" formatında girin (örn: 09:00).`
+              : `Invalid time format: ${newReminder.time}. Please enter in "HH:MM" format (e.g., 09:00).`;
+          } else {
+            errorMessage = currentLanguage === 'tr'
+              ? `Bildirim planlanırken hata oluştu:\n\n${errorMsg || 'Bilinmeyen hata'}\n\nHatırlatıcı kaydedildi ancak bildirim gelmeyebilir.`
+              : `Error scheduling notification:\n\n${errorMsg || 'Unknown error'}\n\nThe reminder was saved but may not send notifications.`;
+          }
+          
+          Alert.alert(
+            currentLanguage === 'tr' ? '⚠️ Uyarı' : '⚠️ Warning',
+            errorMessage,
+            [{ text: currentLanguage === 'tr' ? 'Tamam' : 'OK' }]
           );
-          console.log('✅ Reminder notification scheduled');
-        } catch (notifError) {
-          console.error('Error scheduling reminder notification:', notifError);
-          // Bildirim planlanamasa bile hatırlatıcı kaydedildi
         }
+      } else {
+        // Bildirim planlanmadı ama hatırlatıcı kaydedildi
+        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       
       // Reset form
@@ -599,8 +699,6 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       setReminderStartDate(new Date().toISOString().split('T')[0]);
       setReminderEndDate(new Date().toISOString().split('T')[0]);
       setShowAddReminderModal(false);
-      
-      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error) {
       console.error('Error adding reminder:', error);
       // Hata durumunda modal'ı kapatma, kullanıcı tekrar deneyebilsin
@@ -1736,13 +1834,11 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
             </View>
 
             <View style={dynamicStyles.inputGroup}>
-              <Text style={dynamicStyles.inputLabel}>{t('reminders.reminderTime')}</Text>
-              <TextInput
-                style={dynamicStyles.textInput}
-                value={reminderTime}
-                onChangeText={setReminderTime}
+              <TimePicker
+                selectedTime={reminderTime}
+                onTimeSelect={setReminderTime}
+                label={t('reminders.reminderTime')}
                 placeholder="09:00"
-                placeholderTextColor={currentTheme.colors.muted}
               />
             </View>
 

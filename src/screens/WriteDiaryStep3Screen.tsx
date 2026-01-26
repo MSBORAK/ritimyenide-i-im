@@ -152,7 +152,29 @@ export default function WriteDiaryStep3Screen({ navigation, route }: WriteDiaryS
       }
       
       console.log('✅ AI analizi başarılı, uzunluk:', analysis.length);
-      setAiAnalysis(analysis);
+      
+      // Analiz uzunluğunu kontrol et ve düzenle
+      let finalAnalysis = analysis.trim();
+      
+      // Çok kısa ise (100 karakterden az) uyarı ekle
+      if (finalAnalysis.length < 100) {
+        finalAnalysis = `${finalAnalysis}\n\n💡 Daha detaylı bir analiz için günlüğünde daha fazla detay paylaşabilirsin.`;
+      }
+      
+      // Çok uzun ise (800 karakterden fazla) kısalt
+      if (finalAnalysis.length > 800) {
+        // İlk 700 karakteri al ve sonuna "..." ekle
+        const truncated = finalAnalysis.substring(0, 700).trim();
+        // Son cümleyi tamamla
+        const lastSentence = truncated.lastIndexOf('.');
+        if (lastSentence > 600) {
+          finalAnalysis = truncated.substring(0, lastSentence + 1);
+        } else {
+          finalAnalysis = truncated + '...';
+        }
+      }
+      
+      setAiAnalysis(finalAnalysis);
       
       // Rate limiting: kullanıldığını işaretle
       await markAIAnalysisUsed(user.uid);
