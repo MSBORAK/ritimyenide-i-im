@@ -1,0 +1,39 @@
+0 verbose cli /opt/homebrew/Cellar/node/24.4.1/bin/node /opt/homebrew/bin/npm
+1 info using npm@11.4.2
+2 info using node@v24.4.1
+3 silly config load:file:/opt/homebrew/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/mervesudeborak/Desktop/daily/.npmrc
+5 silly config load:file:/Users/mervesudeborak/.npmrc
+6 silly config load:file:/opt/homebrew/etc/npmrc
+7 verbose title npm ci
+8 verbose argv "ci" "--cache" "/Users/mervesudeborak/Desktop/daily/.npm-cache"
+9 verbose logfile logs-max:10 dir:/Users/mervesudeborak/Desktop/daily/.npm-cache/_logs/2025-12-17T10_56_28_508Z-
+10 verbose logfile /Users/mervesudeborak/Desktop/daily/.npm-cache/_logs/2025-12-17T10_56_28_508Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 verbose stack Error: EPERM: operation not permitted, unlink '/Users/mervesudeborak/Desktop/daily/node_modules/xmlbuilder/.vscode/launch.json'
+15 error code EPERM
+16 error syscall unlink
+17 error path /Users/mervesudeborak/Desktop/daily/node_modules/xmlbuilder/.vscode/launch.json
+18 error errno -1
+19 error [Error: EPERM: operation not permitted, unlink '/Users/mervesudeborak/Desktop/daily/node_modules/xmlbuilder/.vscode/launch.json'] {
+19 error   errno: -1,
+19 error   code: 'EPERM',
+19 error   syscall: 'unlink',
+19 error   path: '/Users/mervesudeborak/Desktop/daily/node_modules/xmlbuilder/.vscode/launch.json'
+19 error }
+20 error
+20 error The operation was rejected by your operating system.
+20 error It is likely you do not have the permissions to access this file as the current user
+20 error
+20 error If you believe this might be a permissions issue, please double-check the
+20 error permissions of the file and its containing directories, or try running
+20 error the command again as root/Administrator.
+21 verbose cwd /Users/mervesudeborak/Desktop/daily
+22 verbose os Darwin 24.6.0
+23 verbose node v24.4.1
+24 verbose npm  v11.4.2
+25 verbose exit -1
+26 verbose code -1
+27 error A complete log of this run can be found in: /Users/mervesudeborak/Desktop/daily/.npm-cache/_logs/2025-12-17T10_56_28_508Z-debug-0.log

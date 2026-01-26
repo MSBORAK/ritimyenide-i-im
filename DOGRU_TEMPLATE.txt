@@ -1,0 +1,6 @@
+<h2>Giriş Kodu</h2>
+<p>Rhythm uygulamasına giriş yapmak için aşağıdaki kodu kullanın:</p>
+<h1 style="font-size: 48px; letter-spacing: 12px; text-align: center; margin: 40px 0; color: #000; font-weight: bold;">{{ .Token }}</h1>
+<p style="text-align: center;">Bu kod 60 saniye geçerlidir.</p>
+<p style="text-align: center;">Bu kodu Rhythm uygulamasına girin.</p>
+<a href="{{ .ConfirmationURL }}">Veya Buraya Tıklayın</a>
