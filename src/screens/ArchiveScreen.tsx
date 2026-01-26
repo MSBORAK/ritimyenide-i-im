@@ -282,9 +282,14 @@ export default function ArchiveScreen({ navigation }: ArchiveScreenProps) {
               <Text style={dynamicStyles.entryDate}>
                 {new Date(item.date).toLocaleDateString(locale)}
               </Text>
-              <Text style={dynamicStyles.entryContent} numberOfLines={2}>
-                {item.content}
-              </Text>
+              {item.content && 
+               item.content.trim() !== '' && 
+               item.content !== 'settings.defaultDiaryContent' && 
+               !item.content.includes('settings.defaultDiaryContent') ? (
+                <Text style={dynamicStyles.entryContent} numberOfLines={2}>
+                  {item.content}
+                </Text>
+              ) : null}
               {item.tags && item.tags.length > 0 && (
                 <View style={dynamicStyles.entryTags}>
                   {item.tags.slice(0, 3).map((tag, index) => (

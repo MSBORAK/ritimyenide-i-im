@@ -97,17 +97,17 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
     },
     header: {
       paddingHorizontal: 20,
-      paddingTop: 80,
-      paddingBottom: 20,
+      paddingTop: 20,
+      paddingBottom: 16,
     },
     title: {
       fontSize: 28,
       fontWeight: 'bold',
       color: currentTheme.colors.text,
-      marginBottom: 20,
+      marginBottom: 16,
     },
     searchContainer: {
-      marginBottom: 20,
+      marginBottom: 16,
     },
     searchInput: {
       backgroundColor: currentTheme.colors.card,
@@ -120,7 +120,7 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
       borderColor: currentTheme.colors.border,
     },
     filtersContainer: {
-      marginBottom: 20,
+      marginBottom: 16,
       paddingHorizontal: 20,
     },
     filterSection: {
@@ -387,9 +387,14 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
             </View>
           </View>
           
-          <Text style={dynamicStyles.entryContent} numberOfLines={3}>
-            {item.content}
-          </Text>
+          {item.content && 
+           item.content.trim() !== '' && 
+           item.content !== 'settings.defaultDiaryContent' && 
+           !item.content.includes('settings.defaultDiaryContent') ? (
+            <Text style={dynamicStyles.entryContent} numberOfLines={3}>
+              {item.content}
+            </Text>
+          ) : null}
           
           <View style={dynamicStyles.entryMeta}>
             <View style={dynamicStyles.entryMetaLeft}>

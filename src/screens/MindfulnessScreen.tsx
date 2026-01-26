@@ -538,9 +538,10 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
     breathingModalContent: {
       backgroundColor: currentTheme.colors.card,
       borderRadius: 32,
-      padding: 40,
-      width: '100%',
-      maxWidth: 420,
+      padding: 20,
+      width: '90%',
+      maxWidth: 350,
+      maxHeight: '90%',
       alignItems: 'center',
       shadowColor: currentTheme.colors.primary,
       shadowOffset: { width: 0, height: 25 },
@@ -551,15 +552,15 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
       borderColor: currentTheme.colors.primary + '30',
     },
     breathingCircle: {
-      width: 240,
-      height: 240,
-      borderRadius: 120,
+      width: 180,
+      height: 180,
+      borderRadius: 90,
       backgroundColor: currentTheme.colors.primary + '15',
       borderWidth: 4,
       borderColor: currentTheme.colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
-      marginVertical: 40,
+      marginVertical: 20,
       shadowColor: currentTheme.colors.primary,
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: 0.5,
@@ -567,19 +568,20 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
       elevation: 15,
     },
     breathingInstruction: {
-      fontSize: 28,
+      fontSize: 24,
       fontWeight: '800',
       color: currentTheme.colors.text,
       textAlign: 'center',
-      letterSpacing: 1,
+      letterSpacing: 0.5,
     },
     breathingSubtext: {
-      fontSize: 15,
+      fontSize: 14,
       color: currentTheme.colors.secondary,
       textAlign: 'center',
-      marginBottom: 30,
-      lineHeight: 22,
+      marginBottom: 20,
+      lineHeight: 20,
       opacity: 0.8,
+      paddingHorizontal: 10,
     },
     breathingCount: {
       fontSize: 16,
@@ -595,11 +597,11 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
     breathingControlButton: {
       backgroundColor: currentTheme.colors.primary,
       borderRadius: 20,
-      paddingVertical: 16,
-      paddingHorizontal: 40,
+      paddingVertical: 14,
+      paddingHorizontal: 36,
       alignItems: 'center',
-      marginTop: 30,
-      minWidth: 180,
+      minWidth: 160,
+      width: '100%',
       shadowColor: currentTheme.colors.primary,
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.4,
@@ -615,13 +617,13 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
     breathingStopButton: {
       backgroundColor: currentTheme.colors.background,
       borderRadius: 20,
-      paddingVertical: 16,
-      paddingHorizontal: 40,
+      paddingVertical: 14,
+      paddingHorizontal: 36,
       alignItems: 'center',
-      marginTop: 12,
       borderWidth: 2,
       borderColor: currentTheme.colors.border,
-      minWidth: 180,
+      minWidth: 160,
+      width: '100%',
     },
     breathingStopButtonText: {
       color: currentTheme.colors.text,
@@ -1029,242 +1031,252 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
               ]}
               style={dynamicStyles.breathingModalContent}
             >
-              <Text style={[dynamicStyles.modalTitle, { marginBottom: 8 }]}>
-                🌬️ {t('settings.breathingExercise')}
-              </Text>
-              <Text style={dynamicStyles.breathingSubtext}>
-                {t('settings.breathingExerciseDesc')}
-              </Text>
-
-              <Animated.View
-                style={[
-                  dynamicStyles.breathingCircle,
-                  {
-                    transform: [{ scale: breathingAnim }],
-                    borderColor: currentTheme.colors.primary + '90',
-                    backgroundColor: currentTheme.colors.primary + '12',
-                  },
-                ]}
+              <ScrollView 
+                style={{ width: '100%' }}
+                contentContainerStyle={{ 
+                  alignItems: 'center',
+                  paddingBottom: 10,
+                }}
+                showsVerticalScrollIndicator={false}
               >
-                <Text style={dynamicStyles.breathingInstruction}>
-                  {breathingPhase === 'inhale' && '✨ ' + t('settings.breatheIn')}
-                  {breathingPhase === 'hold' && '⏸ ' + t('settings.hold')}
-                  {breathingPhase === 'exhale' && '💨 ' + t('settings.breatheOut')}
-                  {breathingPhase === 'pause' && '⏸ ' + t('settings.pause')}
+                <Text style={[dynamicStyles.modalTitle, { marginBottom: 8 }]}>
+                  🌬️ {t('settings.breathingExercise')}
                 </Text>
-              </Animated.View>
+                <Text style={dynamicStyles.breathingSubtext}>
+                  {t('settings.breathingExerciseDesc')}
+                </Text>
 
-              {breathCount > 0 && (
                 <Animated.View
-                  style={{
-                    opacity: breathCount > 0 ? 1 : 0,
-                  }}
+                  style={[
+                    dynamicStyles.breathingCircle,
+                    {
+                      transform: [{ scale: breathingAnim }],
+                      borderColor: currentTheme.colors.primary + '90',
+                      backgroundColor: currentTheme.colors.primary + '12',
+                    },
+                  ]}
                 >
-                  <Text style={dynamicStyles.breathingCount}>
-                    ✨ {breathCount} {t('settings.breathsCompleted')}
+                  <Text style={dynamicStyles.breathingInstruction}>
+                    {breathingPhase === 'inhale' && '✨ ' + t('settings.breatheIn')}
+                    {breathingPhase === 'hold' && '⏸ ' + t('settings.hold')}
+                    {breathingPhase === 'exhale' && '💨 ' + t('settings.breatheOut')}
+                    {breathingPhase === 'pause' && '⏸ ' + t('settings.pause')}
                   </Text>
                 </Animated.View>
-              )}
 
-              {/* Aşama Sayacı */}
-              {isBreathing && (
-                <Text style={{
-                  marginTop: 12,
-                  fontSize: 14,
-                  color: currentTheme.colors.secondary,
-                  opacity: 0.8,
-                  fontWeight: '600',
-                }}>
-                  {currentBreathNumber}. {t('settings.breath')} - {
-                    breathingPhase === 'inhale' ? t('settings.breatheIn') :
-                    breathingPhase === 'hold' ? t('settings.hold') :
-                    breathingPhase === 'exhale' ? t('settings.breatheOut') :
-                    t('settings.pause')
-                  }
-                </Text>
-              )}
-
-              {/* Seans Süresi */}
-              {isBreathing && totalSessionTime > 0 && (
-                <Text style={{
-                  marginTop: 8,
-                  fontSize: 13,
-                  color: currentTheme.colors.secondary,
-                  opacity: 0.7,
-                }}>
-                  {Math.floor(totalSessionTime / 60)}:{(totalSessionTime % 60).toString().padStart(2, '0')} {t('settings.sessionTime')}
-                </Text>
-              )}
-
-              {/* Sağlık Uyarısı */}
-              {showHealthWarning && !isBreathing && (
-                <View style={{
-                  marginTop: 20,
-                  padding: 16,
-                  backgroundColor: currentTheme.colors.primary + '15',
-                  borderRadius: 16,
-                  borderWidth: 1,
-                  borderColor: currentTheme.colors.primary + '30',
-                  width: '100%',
-                }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 }}>
-                    <Ionicons name="medical-outline" size={20} color={currentTheme.colors.primary} style={{ marginRight: 8, marginTop: 2 }} />
-                    <Text style={{
-                      fontSize: 13,
-                      fontWeight: '700',
-                      color: currentTheme.colors.primary,
-                      flex: 1,
-                    }}>
-                      {t('settings.healthWarning')}
+                {breathCount > 0 && (
+                  <Animated.View
+                    style={{
+                      opacity: breathCount > 0 ? 1 : 0,
+                    }}
+                  >
+                    <Text style={dynamicStyles.breathingCount}>
+                      ✨ {breathCount} {t('settings.breathsCompleted')}
                     </Text>
-                    <TouchableOpacity
-                      onPress={() => setShowHealthWarning(false)}
-                      style={{ padding: 4 }}
-                    >
-                      <Ionicons name="close" size={18} color={currentTheme.colors.secondary} />
-                    </TouchableOpacity>
-                  </View>
-                  <Text style={{
-                    fontSize: 12,
-                    color: currentTheme.colors.text,
-                    lineHeight: 18,
-                    opacity: 0.9,
-                  }}>
-                    {t('settings.healthWarningDesc')}
-                  </Text>
-                </View>
-              )}
+                  </Animated.View>
+                )}
 
-              {/* Nefes Deseni Seçimi - Sadece başlamadan önce */}
-              {!isBreathing && (
-                <View style={{
-                  marginTop: 20,
-                  width: '100%',
-                  alignItems: 'center',
-                }}>
-                  <Text style={{
-                    fontSize: 14,
-                    color: currentTheme.colors.secondary,
-                    marginBottom: 12,
-                    fontWeight: '600',
-                  }}>
-                    {t('settings.breathingPattern')}
-                  </Text>
-                  <View style={{
-                    flexDirection: 'row',
-                    gap: 10,
-                    justifyContent: 'center',
-                    flexWrap: 'wrap',
-                  }}>
-                    {([
-                      { pattern: '3-3-3' as const, label: t('settings.breathingPatternBeginner'), desc: t('settings.breathingPatternBeginnerDesc') },
-                      { pattern: '4-4-4' as const, label: t('settings.breathingPatternIntermediate'), desc: t('settings.breathingPatternIntermediateDesc') },
-                      { pattern: '4-7-8' as const, label: t('settings.breathingPatternAdvanced'), desc: t('settings.breathingPatternAdvancedDesc') },
-                    ]).map(({ pattern, label, desc }) => (
-                      <TouchableOpacity
-                        key={pattern}
-                        onPress={() => setBreathingPattern(pattern)}
-                        style={{
-                          paddingVertical: 10,
-                          paddingHorizontal: 16,
-                          borderRadius: 12,
-                          backgroundColor: breathingPattern === pattern 
-                            ? currentTheme.colors.primary + '20' 
-                            : currentTheme.colors.background,
-                          borderWidth: 2,
-                          borderColor: breathingPattern === pattern 
-                            ? currentTheme.colors.primary 
-                            : currentTheme.colors.border,
-                          minWidth: 100,
-                          alignItems: 'center',
-                        }}
-                        activeOpacity={0.7}
-                      >
-                        <Text style={{
-                          fontSize: 16,
-                          fontWeight: '700',
-                          color: breathingPattern === pattern 
-                            ? currentTheme.colors.primary 
-                            : currentTheme.colors.text,
-                          marginBottom: 4,
-                        }}>
-                          {pattern}
-                        </Text>
-                        <Text style={{
-                          fontSize: 11,
-                          color: breathingPattern === pattern 
-                            ? currentTheme.colors.primary 
-                            : currentTheme.colors.secondary,
-                          textAlign: 'center',
-                          opacity: 0.8,
-                        }}>
-                          {label}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                  {/* Seçili tekniğin açıklaması */}
+                {/* Aşama Sayacı */}
+                {isBreathing && (
                   <Text style={{
                     marginTop: 12,
-                    fontSize: 12,
+                    fontSize: 14,
                     color: currentTheme.colors.secondary,
-                    textAlign: 'center',
-                    paddingHorizontal: 20,
-                    lineHeight: 18,
                     opacity: 0.8,
+                    fontWeight: '600',
                   }}>
-                    {breathingPattern === '3-3-3' && t('settings.breathingPatternBeginnerDesc')}
-                    {breathingPattern === '4-4-4' && t('settings.breathingPatternIntermediateDesc')}
-                    {breathingPattern === '4-7-8' && t('settings.breathingPatternAdvancedDesc')}
+                    {currentBreathNumber}. {t('settings.breath')} - {
+                      breathingPhase === 'inhale' ? t('settings.breatheIn') :
+                      breathingPhase === 'hold' ? t('settings.hold') :
+                      breathingPhase === 'exhale' ? t('settings.breatheOut') :
+                      t('settings.pause')
+                    }
                   </Text>
-                </View>
-              )}
+                )}
 
-              {!isBreathing ? (
-                <TouchableOpacity
-                  style={dynamicStyles.breathingControlButton}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    startBreathingExercise();
-                  }}
-                  activeOpacity={0.85}
-                >
-                  <Text style={dynamicStyles.breathingControlButtonText}>
-                    ▶️ {t('settings.start')}
+                {/* Seans Süresi */}
+                {isBreathing && totalSessionTime > 0 && (
+                  <Text style={{
+                    marginTop: 8,
+                    fontSize: 13,
+                    color: currentTheme.colors.secondary,
+                    opacity: 0.7,
+                  }}>
+                    {Math.floor(totalSessionTime / 60)}:{(totalSessionTime % 60).toString().padStart(2, '0')} {t('settings.sessionTime')}
                   </Text>
-                </TouchableOpacity>
-              ) : (
+                )}
+
+                {/* Sağlık Uyarısı */}
+                {showHealthWarning && !isBreathing && (
+                  <View style={{
+                    marginTop: 16,
+                    padding: 12,
+                    backgroundColor: currentTheme.colors.primary + '15',
+                    borderRadius: 16,
+                    borderWidth: 1,
+                    borderColor: currentTheme.colors.primary + '30',
+                    width: '100%',
+                  }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 }}>
+                      <Ionicons name="medical-outline" size={18} color={currentTheme.colors.primary} style={{ marginRight: 8, marginTop: 2 }} />
+                      <Text style={{
+                        fontSize: 12,
+                        fontWeight: '700',
+                        color: currentTheme.colors.primary,
+                        flex: 1,
+                      }}>
+                        {t('settings.healthWarning')}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => setShowHealthWarning(false)}
+                        style={{ padding: 4 }}
+                      >
+                        <Ionicons name="close" size={16} color={currentTheme.colors.secondary} />
+                      </TouchableOpacity>
+                    </View>
+                    <Text style={{
+                      fontSize: 11,
+                      color: currentTheme.colors.text,
+                      lineHeight: 16,
+                      opacity: 0.9,
+                    }}>
+                      {t('settings.healthWarningDesc')}
+                    </Text>
+                  </View>
+                )}
+
+                {/* Nefes Deseni Seçimi - Sadece başlamadan önce */}
+                {!isBreathing && (
+                  <View style={{
+                    marginTop: 16,
+                    width: '100%',
+                    alignItems: 'center',
+                  }}>
+                    <Text style={{
+                      fontSize: 13,
+                      color: currentTheme.colors.secondary,
+                      marginBottom: 10,
+                      fontWeight: '600',
+                    }}>
+                      {t('settings.breathingPattern')}
+                    </Text>
+                    <View style={{
+                      flexDirection: 'row',
+                      gap: 8,
+                      justifyContent: 'center',
+                      flexWrap: 'wrap',
+                    }}>
+                      {([
+                        { pattern: '3-3-3' as const, label: t('settings.breathingPatternBeginner'), desc: t('settings.breathingPatternBeginnerDesc') },
+                        { pattern: '4-4-4' as const, label: t('settings.breathingPatternIntermediate'), desc: t('settings.breathingPatternIntermediateDesc') },
+                        { pattern: '4-7-8' as const, label: t('settings.breathingPatternAdvanced'), desc: t('settings.breathingPatternAdvancedDesc') },
+                      ]).map(({ pattern, label, desc }) => (
+                        <TouchableOpacity
+                          key={pattern}
+                          onPress={() => setBreathingPattern(pattern)}
+                          style={{
+                            paddingVertical: 8,
+                            paddingHorizontal: 14,
+                            borderRadius: 12,
+                            backgroundColor: breathingPattern === pattern 
+                              ? currentTheme.colors.primary + '20' 
+                              : currentTheme.colors.background,
+                            borderWidth: 2,
+                            borderColor: breathingPattern === pattern 
+                              ? currentTheme.colors.primary 
+                              : currentTheme.colors.border,
+                            minWidth: 90,
+                            alignItems: 'center',
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <Text style={{
+                            fontSize: 15,
+                            fontWeight: '700',
+                            color: breathingPattern === pattern 
+                              ? currentTheme.colors.primary 
+                              : currentTheme.colors.text,
+                            marginBottom: 2,
+                          }}>
+                            {pattern}
+                          </Text>
+                          <Text style={{
+                            fontSize: 10,
+                            color: breathingPattern === pattern 
+                              ? currentTheme.colors.primary 
+                              : currentTheme.colors.secondary,
+                            textAlign: 'center',
+                            opacity: 0.8,
+                          }}>
+                            {label}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                    {/* Seçili tekniğin açıklaması */}
+                    <Text style={{
+                      marginTop: 10,
+                      fontSize: 11,
+                      color: currentTheme.colors.secondary,
+                      textAlign: 'center',
+                      paddingHorizontal: 16,
+                      lineHeight: 16,
+                      opacity: 0.8,
+                    }}>
+                      {breathingPattern === '3-3-3' && t('settings.breathingPatternBeginnerDesc')}
+                      {breathingPattern === '4-4-4' && t('settings.breathingPatternIntermediateDesc')}
+                      {breathingPattern === '4-7-8' && t('settings.breathingPatternAdvancedDesc')}
+                    </Text>
+                  </View>
+                )}
+
+                {!isBreathing ? (
+                  <TouchableOpacity
+                    style={[dynamicStyles.breathingControlButton, { marginTop: 20 }]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      startBreathingExercise();
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={dynamicStyles.breathingControlButtonText}>
+                      ▶️ {t('settings.start')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={[dynamicStyles.breathingStopButton, {
+                      marginTop: 20,
+                      borderColor: currentTheme.colors.primary + '40',
+                      backgroundColor: currentTheme.colors.primary + '10',
+                    }]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      stopBreathingExercise();
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={[dynamicStyles.breathingStopButtonText, {
+                      color: currentTheme.colors.primary,
+                    }]}>
+                      ⏸️ {t('settings.stop')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
                 <TouchableOpacity
-                  style={[dynamicStyles.breathingStopButton, {
-                    borderColor: currentTheme.colors.primary + '40',
-                    backgroundColor: currentTheme.colors.primary + '10',
-                  }]}
+                  style={[dynamicStyles.breathingStopButton, { marginTop: 10, marginBottom: 10 }]}
                   onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                     stopBreathingExercise();
+                    setShowBreathingModal(false);
                   }}
                   activeOpacity={0.85}
                 >
-                  <Text style={[dynamicStyles.breathingStopButtonText, {
-                    color: currentTheme.colors.primary,
-                  }]}>
-                    ⏸️ {t('settings.stop')}
+                  <Text style={dynamicStyles.breathingStopButtonText}>
+                    ✕ {t('settings.close')}
                   </Text>
                 </TouchableOpacity>
-              )}
-
-              <TouchableOpacity
-                style={[dynamicStyles.breathingStopButton, { marginTop: 12 }]}
-                onPress={() => {
-                  stopBreathingExercise();
-                  setShowBreathingModal(false);
-                }}
-                activeOpacity={0.85}
-              >
-                <Text style={dynamicStyles.breathingStopButtonText}>
-                  ✕ {t('settings.close')}
-                </Text>
-              </TouchableOpacity>
+              </ScrollView>
             </LinearGradient>
           </View>
         </Modal>

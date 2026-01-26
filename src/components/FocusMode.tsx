@@ -85,22 +85,20 @@ const TimerDisplay = memo(({
       transform: [{ rotate: '-90deg' }],
     },
     timeText: {
-      fontSize: 48,
+      fontSize: 52,
       fontWeight: '700',
       color: currentTheme.colors.text,
       fontFamily: 'Poppins_700Bold',
-      textShadowColor: 'rgba(0,0,0,0.3)',
-      textShadowOffset: { width: 0, height: 2 },
-      textShadowRadius: 3,
+      letterSpacing: 2,
     },
     statusText: {
-      fontSize: 16,
+      fontSize: 14,
       color: currentTheme.colors.secondary,
       marginTop: 8,
-      fontFamily: 'Poppins_400Regular',
-      textShadowColor: 'rgba(0,0,0,0.2)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 1,
+      fontFamily: 'Poppins_500Medium',
+      fontWeight: '500',
+      opacity: 0.8,
+      letterSpacing: 0.5,
     },
   }), [currentTheme]);
 
@@ -440,66 +438,96 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
       justifyContent: 'center',
       alignItems: 'center',
     },
-    closeButton: {
+    header: {
       position: 'absolute',
       top: 50,
-      right: 20,
+      left: 0,
+      right: 0,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      zIndex: 10,
+      width: '100%',
+    },
+    closeButton: {
       padding: 10,
-      backgroundColor: currentTheme.colors.card,
-      borderRadius: 20,
+      backgroundColor: currentTheme.colors.card + 'E6',
+      borderRadius: 22,
+      width: 44,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border + '40',
+      flexShrink: 0,
     },
     content: {
       alignItems: 'center',
       width: '100%',
       paddingHorizontal: 20,
+      paddingTop: 110, // Header için yer aç
     },
     title: {
-      fontSize: 28,
+      fontSize: 23,
       fontWeight: '700',
       color: currentTheme.colors.text,
-      marginBottom: 16,
       fontFamily: 'Poppins_700Bold',
-      textShadowColor: 'rgba(0,0,0,0.3)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 2,
+      textAlign: 'center',
+      letterSpacing: -0.5,
+      flex: 1,
+      paddingHorizontal: 12,
+      includeFontPadding: false,
     },
     subtitle: {
-      fontSize: 16,
-      fontWeight: '400',
+      fontSize: 18,
+      fontWeight: '500',
       color: currentTheme.colors.secondary,
       textAlign: 'center',
-      marginBottom: 40,
-      fontFamily: 'Poppins_400Regular',
+      marginBottom: 32,
+      fontFamily: 'Poppins_500Medium',
       lineHeight: 22,
-      textShadowColor: 'rgba(0,0,0,0.2)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 1,
+      opacity: 0.9,
+      paddingHorizontal: 20,
     },
     durationSelector: {
-      flexDirection: 'row',
-      marginBottom: 40,
+      marginBottom: 32,
       backgroundColor: currentTheme.colors.card,
-      borderRadius: 25,
-      padding: 4,
-      borderWidth: 1,
+      borderRadius: 20,
+      padding: 6,
+      borderWidth: 2,
       borderColor: currentTheme.colors.border,
+      width: '100%',
+      maxWidth: '100%',
+    },
+    durationScrollView: {
+      flexDirection: 'row',
+      paddingHorizontal: 4,
+      alignItems: 'center',
+      minWidth: '100%',
     },
     durationButton: {
-      paddingHorizontal: 20,
-      paddingVertical: 12,
-      borderRadius: 20,
+      paddingHorizontal: 22,
+      paddingVertical: 14,
+      borderRadius: 18,
       marginHorizontal: 4,
+      minWidth: 75,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     durationButtonActive: {
       backgroundColor: currentTheme.colors.primary,
     },
     durationText: {
       color: currentTheme.colors.secondary,
-      fontSize: 16,
+      fontSize: 15,
       fontFamily: 'Poppins_600SemiBold',
+      fontWeight: '600',
+      letterSpacing: 0.3,
     },
     durationTextActive: {
       color: currentTheme.colors.background,
+      fontWeight: '700',
     },
     addCustomButton: {
       borderWidth: 2,
@@ -508,6 +536,8 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
+      minWidth: 110,
+      paddingHorizontal: 18,
     },
     deleteCustomButton: {
       position: 'absolute',
@@ -548,54 +578,58 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
       transform: [{ rotate: '-90deg' }],
     },
     timeText: {
-      fontSize: 48,
+      fontSize: 52,
       fontWeight: '700',
       color: currentTheme.colors.text,
       fontFamily: 'Poppins_700Bold',
-      textShadowColor: 'rgba(0,0,0,0.3)',
-      textShadowOffset: { width: 0, height: 2 },
-      textShadowRadius: 3,
+      letterSpacing: 2,
     },
     statusText: {
-      fontSize: 16,
+      fontSize: 14,
       color: currentTheme.colors.secondary,
       marginTop: 8,
-      fontFamily: 'Poppins_400Regular',
-      textShadowColor: 'rgba(0,0,0,0.2)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 1,
+      fontFamily: 'Poppins_500Medium',
+      fontWeight: '500',
+      opacity: 0.8,
+      letterSpacing: 0.5,
     },
     controls: {
       flexDirection: 'row',
       gap: 16,
     },
     controlButton: {
-      paddingHorizontal: 32,
-      paddingVertical: 16,
-      borderRadius: 30,
+      paddingHorizontal: 36,
+      paddingVertical: 18,
+      borderRadius: 24,
       backgroundColor: currentTheme.colors.card,
-      minWidth: 120,
+      minWidth: 140,
       alignItems: 'center',
-      borderWidth: 1,
+      justifyContent: 'center',
+      borderWidth: 2,
       borderColor: currentTheme.colors.border,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 2,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 8,
+      elevation: 4,
     },
     primaryButton: {
       backgroundColor: currentTheme.colors.primary,
       borderColor: currentTheme.colors.primary,
+      shadowColor: currentTheme.colors.primary,
+      shadowOpacity: 0.3,
     },
     buttonText: {
       fontSize: 16,
       fontWeight: '600',
       color: currentTheme.colors.secondary,
       fontFamily: 'Poppins_600SemiBold',
+      letterSpacing: 0.3,
     },
     primaryButtonText: {
       color: currentTheme.colors.background,
+      fontWeight: '700',
+      letterSpacing: 0.5,
     },
     
     // Reflection styles
@@ -608,19 +642,21 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
       maxWidth: 400,
     },
     reflectionTitle: {
-      fontSize: 24,
+      fontSize: 26,
       fontWeight: '700',
       color: currentTheme.colors.text,
       textAlign: 'center',
-      marginBottom: 24,
+      marginBottom: 28,
       fontFamily: 'Poppins_700Bold',
+      letterSpacing: -0.3,
     },
     reflectionLabel: {
-      fontSize: 16,
+      fontSize: 15,
       fontWeight: '600',
       color: currentTheme.colors.text,
-      marginBottom: 12,
+      marginBottom: 14,
       fontFamily: 'Poppins_600SemiBold',
+      letterSpacing: 0.2,
     },
     reflectionInput: {
       backgroundColor: currentTheme.colors.background,
@@ -791,23 +827,33 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
       onRequestClose={handleClose}
       hardwareAccelerated={true}
     >
-      <SafeAreaView style={dynamicStyles.container}>
-        <LinearGradient
-          colors={getGradientColors()}
-          style={dynamicStyles.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        >
-          <TouchableOpacity
-            style={dynamicStyles.closeButton}
-            onPress={handleClose}
+      <View style={{ flex: 1, backgroundColor: currentTheme.colors.background }}>
+        <SafeAreaView style={[dynamicStyles.container, { backgroundColor: currentTheme.colors.background }]}>
+          <LinearGradient
+            colors={getGradientColors()}
+            style={dynamicStyles.gradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
           >
-            <Ionicons name="close" size={24} color={currentTheme.colors.text} />
-          </TouchableOpacity>
+          <View style={dynamicStyles.header}>
+            <View style={{ width: 44, flexShrink: 0 }} />
+            <Text 
+              style={dynamicStyles.title} 
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {t('focus.screenTitle')}
+            </Text>
+            <TouchableOpacity
+              style={dynamicStyles.closeButton}
+              onPress={handleClose}
+            >
+              <Ionicons name="close" size={24} color={currentTheme.colors.text} />
+            </TouchableOpacity>
+          </View>
 
           {!showReflection ? (
             <View style={dynamicStyles.content}>
-              <Text style={dynamicStyles.title}>{t('focus.screenTitle')}</Text>
               <Text style={dynamicStyles.subtitle}>
                 {t('focus.subtitle')}
               </Text>
@@ -830,15 +876,20 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
                     <Text style={{
                       fontSize: 12,
                       color: currentTheme.colors.secondary,
-                      marginBottom: 4,
+                      marginBottom: 6,
                       fontWeight: '600',
+                      fontFamily: 'Poppins_600SemiBold',
+                      letterSpacing: 0.5,
+                      textTransform: 'uppercase',
                     }}>
                       {t('focus.selectedTask') || 'Seçili Görev'}
                     </Text>
                     <Text style={{
                       fontSize: 16,
                       color: currentTheme.colors.text,
-                      fontWeight: '700',
+                      fontWeight: '600',
+                      fontFamily: 'Poppins_600SemiBold',
+                      lineHeight: 22,
                     }}>
                       {focusSubject}
                     </Text>
@@ -856,26 +907,29 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
 
               {/* Odaklanma Konusu Input (Seçili görev yoksa) */}
               {!focusSubject && !isActive && (
-                <View style={{ marginBottom: 20, width: '100%' }}>
+                <View style={{ marginBottom: 24, width: '100%' }}>
                   <Text style={{
-                    fontSize: 14,
-                    color: currentTheme.colors.secondary,
-                    marginBottom: 8,
+                    fontSize: 15,
+                    color: currentTheme.colors.text,
+                    marginBottom: 12,
                     textAlign: 'center',
                     fontWeight: '600',
+                    fontFamily: 'Poppins_600SemiBold',
+                    letterSpacing: 0.2,
                   }}>
                     {t('focus.whatAreYouFocusingOn') || 'Neye odaklanacaksın?'}
                   </Text>
                   <TextInput
                     style={{
                       backgroundColor: currentTheme.colors.card,
-                      borderRadius: 12,
-                      padding: 16,
+                      borderRadius: 16,
+                      padding: 18,
                       fontSize: 16,
                       color: currentTheme.colors.text,
-                      borderWidth: 1,
+                      borderWidth: 2,
                       borderColor: currentTheme.colors.border,
                       textAlign: 'center',
+                      fontFamily: 'Poppins_400Regular',
                     }}
                     placeholder={t('focus.focusPlaceholder') || 'Örn: Proje X üzerinde çalışmak'}
                     placeholderTextColor={currentTheme.colors.muted}
@@ -887,7 +941,15 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
 
               {/* Duration Selector */}
               <View style={dynamicStyles.durationSelector}>
-                {durations.map((duration) => (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={dynamicStyles.durationScrollView}
+                  style={{ width: '100%' }}
+                  bounces={true}
+                  alwaysBounceHorizontal={true}
+                >
+                  {durations.map((duration) => (
                   <View key={duration.value} style={{ position: 'relative' }}>
                     <TouchableOpacity
                       style={[
@@ -931,10 +993,11 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
                   >
                     <Ionicons name="add" size={20} color={currentTheme.colors.primary} />
                     <Text style={[dynamicStyles.durationText, { color: currentTheme.colors.primary, marginLeft: 4 }]}>
-                      {t('focus.addCustom') || 'Özel'}
+                      {t('focus.addCustom') || '+ Özel'}
                     </Text>
                   </TouchableOpacity>
                 )}
+                </ScrollView>
               </View>
 
               {/* Timer Display - Isolated component to prevent full re-renders */}
@@ -1113,7 +1176,8 @@ const FocusMode = memo(function FocusMode({ visible, onClose, selectedTaskTitle 
             </KeyboardAvoidingView>
           </View>
         </Modal>
-      </SafeAreaView>
+        </SafeAreaView>
+      </View>
     </Modal>
   );
 });

@@ -230,6 +230,7 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
       fontSize: 12,
       color: currentTheme.colors.secondary,
       textAlign: 'center',
+      flexShrink: 1,
     },
     tabBar: {
       flexDirection: 'row',
@@ -614,7 +615,9 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
           </View>
           <View style={dynamicStyles.statCard}>
             <Text style={dynamicStyles.statNumber}>{Math.round(stats.completionRate)}%</Text>
-            <Text style={dynamicStyles.statLabel}>{t('achievements.completion')}</Text>
+            <Text style={dynamicStyles.statLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {t('achievements.completion')}
+            </Text>
           </View>
         </View>
 

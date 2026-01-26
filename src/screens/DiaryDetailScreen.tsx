@@ -275,7 +275,11 @@ export default function DiaryDetailScreen({ navigation, route }: DiaryDetailScre
             })}
           </Text>
           
-          {shouldShowEntryContent && (
+          {shouldShowEntryContent && 
+           entry.content && 
+           entry.content.trim() !== '' && 
+           entry.content !== 'settings.defaultDiaryContent' && 
+           !entry.content.includes('settings.defaultDiaryContent') && (
             <Text style={dynamicStyles.entryContent}>{entry.content}</Text>
           )}
           

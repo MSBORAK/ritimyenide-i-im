@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
+import { getButtonTextColor } from '../utils/colorUtils';
 
 interface CustomAlertProps {
   visible: boolean;
@@ -103,7 +104,7 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
   const dynamicStyles = StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: 'rgba(0, 0, 0, 0.6)',
+      backgroundColor: currentTheme.colors.background + 'E6', // %90 opacity
       justifyContent: 'center',
       alignItems: 'center',
       paddingHorizontal: 20,
@@ -135,7 +136,7 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       width: 64,
       height: 64,
       borderRadius: 32,
-      backgroundColor: 'white',
+      backgroundColor: currentTheme.colors.card,
       justifyContent: 'center',
       alignItems: 'center',
       marginBottom: 16,
@@ -144,6 +145,8 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       shadowOpacity: 0.3,
       shadowRadius: 8,
       elevation: 6,
+      borderWidth: 2,
+      borderColor: typeConfig.iconColor + '30',
     },
     title: {
       fontSize: 20,
@@ -182,7 +185,6 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
     buttonText: {
       fontSize: 16,
       fontWeight: 'bold',
-      color: 'white',
       marginLeft: 8,
     },
     secondaryButtonText: {
@@ -248,8 +250,28 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
                   ]}
                   onPress={primaryButton.onPress}
                 >
-                  <Ionicons name="checkmark" size={20} color="white" />
-                  <Text style={dynamicStyles.buttonText}>{primaryButton.text}</Text>
+                  <Ionicons 
+                    name="checkmark" 
+                    size={20} 
+                    color={primaryButton.style === 'secondary' 
+                      ? currentTheme.colors.text 
+                      : getButtonTextColor(
+                          getButtonStyle(primaryButton.style).backgroundColor as string,
+                          currentTheme.colors.background
+                        )
+                    } 
+                  />
+                  <Text style={[
+                    dynamicStyles.buttonText,
+                    { 
+                      color: primaryButton.style === 'secondary' 
+                        ? currentTheme.colors.text 
+                        : getButtonTextColor(
+                            getButtonStyle(primaryButton.style).backgroundColor as string,
+                            currentTheme.colors.background
+                          )
+                    }
+                  ]}>{primaryButton.text}</Text>
                 </TouchableOpacity>
               )}
 
@@ -264,12 +286,26 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
                   <Ionicons 
                     name="refresh" 
                     size={20} 
-                    color={secondaryButton.style === 'secondary' ? currentTheme.colors.text : 'white'} 
+                    color={secondaryButton.style === 'secondary' 
+                      ? currentTheme.colors.text 
+                      : getButtonTextColor(
+                          getButtonStyle(secondaryButton.style).backgroundColor as string,
+                          currentTheme.colors.background
+                        )
+                    } 
                   />
                   <Text style={[
                     secondaryButton.style === 'secondary' 
                       ? dynamicStyles.secondaryButtonText 
-                      : dynamicStyles.buttonText
+                      : dynamicStyles.buttonText,
+                    { 
+                      color: secondaryButton.style === 'secondary' 
+                        ? currentTheme.colors.text 
+                        : getButtonTextColor(
+                            getButtonStyle(secondaryButton.style).backgroundColor as string,
+                            currentTheme.colors.background
+                          )
+                    }
                   ]}>
                     {secondaryButton.text}
                   </Text>

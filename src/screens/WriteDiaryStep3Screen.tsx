@@ -505,7 +505,7 @@ export default function WriteDiaryStep3Screen({ navigation, route }: WriteDiaryS
       
       const entry = {
         title: title.trim(),
-        content: content || t('settings.defaultDiaryContent'),
+        content: content && content.trim() ? content : '',
         mood: mood,
         tags: tags,
         date: new Date().toISOString().split('T')[0],

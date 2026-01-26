@@ -138,15 +138,19 @@ export default function CelebrationModal({
   };
 
   const getGradientColors = (): [string, string] => {
-    // Light themes: use card as base to avoid overly dark modal
+    // Tema card rengini base olarak kullan, primary ile accent ekle
+    const base = currentTheme.colors.card || (isLightBg ? '#FFFFFF' : '#1E1E1E');
+    const primaryColor = currentTheme.colors.primary || '#000000';
+    
     if (isLightBg) {
-      const base = currentTheme.colors.card || '#FFFFFF';
-      const accent = (currentTheme.colors.primary || '#000000') + '40';
+      // Light tema: card + primary accent (hafif)
+      const accent = primaryColor + '20';
+      return [base, accent] as [string, string];
+    } else {
+      // Dark tema: card + primary accent (biraz daha belirgin)
+      const accent = primaryColor + '30';
       return [base, accent] as [string, string];
     }
-    const themeColors = getThemeColors();
-    const colors = themeColors[type];
-    return [colors[0], colors[1]] as [string, string];
   };
 
   if (!visible) return null;
@@ -156,7 +160,12 @@ export default function CelebrationModal({
       <Animated.View 
         style={[
           styles.overlay,
-          { opacity: fadeAnim, backgroundColor: isLightBg ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.7)' }
+          { 
+            opacity: fadeAnim, 
+            backgroundColor: isLightBg 
+              ? currentTheme.colors.background + 'E6' // %90 opacity
+              : 'rgba(0,0,0,0.75)' 
+          }
         ]}
       >
         {/* Konfeti Efekti */}
@@ -188,31 +197,67 @@ export default function CelebrationModal({
             style={[
               styles.gradientBackground,
               {
-                backgroundColor: isLightBg ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.75)'
+                backgroundColor: currentTheme.colors.card
               }
             ]}
           >
             {/* Floating Elements */}
             <View style={styles.floatingElements}>
-              <Text style={[styles.floatingIcon, { top: '10%', left: '10%' }]}>✨</Text>
-              <Text style={[styles.floatingIcon, { top: '20%', right: '15%' }]}>🌟</Text>
-              <Text style={[styles.floatingIcon, { bottom: '30%', left: '20%' }]}>💫</Text>
-              <Text style={[styles.floatingIcon, { bottom: '20%', right: '10%' }]}>⭐</Text>
+              <Text style={[
+                styles.floatingIcon, 
+                { 
+                  top: '10%', 
+                  left: '10%',
+                  textShadowColor: currentTheme.colors.primary + '40'
+                }
+              ]}>✨</Text>
+              <Text style={[
+                styles.floatingIcon, 
+                { 
+                  top: '20%', 
+                  right: '15%',
+                  textShadowColor: currentTheme.colors.primary + '40'
+                }
+              ]}>🌟</Text>
+              <Text style={[
+                styles.floatingIcon, 
+                { 
+                  bottom: '30%', 
+                  left: '20%',
+                  textShadowColor: currentTheme.colors.primary + '40'
+                }
+              ]}>💫</Text>
+              <Text style={[
+                styles.floatingIcon, 
+                { 
+                  bottom: '20%', 
+                  right: '10%',
+                  textShadowColor: currentTheme.colors.primary + '40'
+                }
+              ]}>⭐</Text>
             </View>
 
             {/* İkon ve Başlık */}
             <View style={styles.header}>
               <View style={styles.iconContainer}>
                 <Text style={styles.icon}>{getIcon()}</Text>
-                <View style={styles.iconGlow} />
+                <View style={[
+                  styles.iconGlow,
+                  {
+                    shadowColor: currentTheme.colors.primary,
+                    backgroundColor: currentTheme.colors.primary + '15'
+                  }
+                ]} />
               </View>
               <View style={styles.titleContainer}>
                 <Text style={styles.titleEmoji}>🎉</Text>
               <Text style={[
                 styles.title,
                 { 
-                  color: isLightBg ? (currentTheme.colors.text || '#1F2937') : '#FFFFFF',
-                  textShadowColor: isLightBg ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'
+                  color: currentTheme.colors.text,
+                  textShadowColor: isLightBg 
+                    ? currentTheme.colors.primary + '20'
+                    : 'rgba(0,0,0,0.3)'
                 }
               ]}>{t('common.congratulations') || 'Congratulations!'}</Text>
               </View>
@@ -221,11 +266,13 @@ export default function CelebrationModal({
             {/* Message */}
             <View style={styles.content}>
               <View style={[styles.messageCard, { 
-                backgroundColor: isLightBg ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.22)',
-                borderColor: isLightBg ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.28)'
+                backgroundColor: isLightBg 
+                  ? currentTheme.colors.primary + '10'
+                  : currentTheme.colors.primary + '15',
+                borderColor: currentTheme.colors.primary + '30'
               }]}>
-                <Text style={[styles.messageTitle, { color: isLightBg ? (currentTheme.colors.text || '#111827') : '#FFFFFF' }]}>"{title}"</Text>
-                <Text style={[styles.message, { color: isLightBg ? (currentTheme.colors.text || '#111827') : '#FFFFFF' }]}>{message}</Text>
+                <Text style={[styles.messageTitle, { color: currentTheme.colors.text }]}>"{title}"</Text>
+                <Text style={[styles.message, { color: currentTheme.colors.text }]}>{message}</Text>
               </View>
             </View>
 
@@ -236,12 +283,18 @@ export default function CelebrationModal({
               activeOpacity={0.8}
             >
               <LinearGradient
-                colors={[currentTheme.colors.primary + '55', currentTheme.colors.primary + '33']}
+                colors={[currentTheme.colors.primary + '80', currentTheme.colors.primary + '60']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={styles.closeButtonGradient}
+                style={[styles.closeButtonGradient, {
+                  borderColor: currentTheme.colors.primary + '50'
+                }]}
               >
-                <Text style={[styles.closeButtonText, { color: isLightBg ? (currentTheme.colors.text || '#111827') : '#FFFFFF' }]}>{(t('common.close') || 'Close') + ' ✨'}</Text>
+                <Text style={[styles.closeButtonText, { 
+                  color: isLightBg 
+                    ? (currentTheme.colors.primary === '#000000' ? '#FFFFFF' : currentTheme.colors.text)
+                    : '#FFFFFF' 
+                }]}>{(t('common.close') || 'Close') + ' ✨'}</Text>
               </LinearGradient>
             </TouchableOpacity>
           </LinearGradient>
@@ -271,6 +324,7 @@ const styles = StyleSheet.create({
     shadowRadius: 25,
     elevation: 20,
     minWidth: width * 0.85,
+    maxWidth: width * 0.9,
   },
   gradientBackground: {
     padding: 40,
@@ -288,10 +342,9 @@ const styles = StyleSheet.create({
   floatingIcon: {
     position: 'absolute',
     fontSize: 24,
-    opacity: 0.7,
-    textShadowColor: 'rgba(255,255,255,0.5)',
+    opacity: 0.6,
     textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
+    textShadowRadius: 8,
   },
   header: {
     alignItems: 'center',
@@ -316,9 +369,8 @@ const styles = StyleSheet.create({
     bottom: -5,
     borderRadius: 50,
     backgroundColor: 'rgba(255,255,255,0.2)',
-    shadowColor: '#FFFFFF',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
+    shadowOpacity: 0.6,
     shadowRadius: 20,
     elevation: 10,
   },
@@ -334,11 +386,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#FFFFFF',
     textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 6,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   content: {
     alignItems: 'center',
@@ -346,37 +396,31 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   messageCard: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: 20,
     padding: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     shadowRadius: 10,
     elevation: 5,
   },
   messageTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFFFFF',
     textAlign: 'center',
     marginBottom: 12,
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
     fontStyle: 'italic',
   },
   message: {
     fontSize: 18,
-    color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 26,
     opacity: 0.95,
-    textShadowColor: 'rgba(0, 0, 0, 0.4)',
     textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
+    textShadowRadius: 2,
   },
   closeButton: {
     borderRadius: 25,
@@ -396,11 +440,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.4)',
   },
   closeButtonText: {
-    color: '#FFFFFF',
     fontSize: 18,
     fontWeight: 'bold',
-    textShadowColor: 'rgba(0, 0, 0, 0.5)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
 });
