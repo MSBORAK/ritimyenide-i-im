@@ -180,11 +180,11 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
     },
     header: {
       paddingHorizontal: 20,
-      paddingTop: 60,
+      paddingTop: 40,
       paddingBottom: 20,
     },
     headerTitle: {
-      fontSize: 36,
+      fontSize: 30,
       fontWeight: '800',
       color: currentTheme.colors.text,
       marginBottom: 8,
@@ -253,8 +253,9 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
       paddingHorizontal: 4,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 12,
+      borderRadius: 14,
       minHeight: 40,
+      marginHorizontal: 2,
     },
     activeTab: {
       backgroundColor: currentTheme.colors.primary,
@@ -265,11 +266,12 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
       elevation: 2,
     },
     tabText: {
-      fontSize: 12,
+      fontSize: 11,
       fontWeight: '600',
       color: currentTheme.colors.secondary,
       textAlign: 'center',
-      lineHeight: 14,
+      lineHeight: 16,
+      includeFontPadding: false,
     },
     activeTabText: {
       color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background),
@@ -595,91 +597,91 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
           },
         ]}
       >
-        {/* Header */}
-        <View style={dynamicStyles.header}>
-          <Text style={dynamicStyles.headerTitle}>{t('achievements.myAchievements')}</Text>
-          <Text style={dynamicStyles.headerSubtitle}>
-            {t('achievements.discoverAchievements')}
-          </Text>
-        </View>
-
-        {/* Stats */}
-        <View style={dynamicStyles.statsContainer}>
-          <View style={dynamicStyles.statCard}>
-            <Text style={dynamicStyles.statNumber}>{stats.unlocked}</Text>
-            <Text style={dynamicStyles.statLabel}>{t('achievements.earned')}</Text>
-          </View>
-          <View style={dynamicStyles.statCard}>
-            <Text style={dynamicStyles.statNumber}>{stats.total}</Text>
-            <Text style={dynamicStyles.statLabel}>{t('achievements.total')}</Text>
-          </View>
-          <View style={dynamicStyles.statCard}>
-            <Text style={dynamicStyles.statNumber}>{Math.round(stats.completionRate)}%</Text>
-            <Text style={dynamicStyles.statLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-              {t('achievements.completion')}
-            </Text>
-          </View>
-        </View>
-
-        {/* Tab Bar */}
-        <View style={dynamicStyles.tabBar}>
-          <TouchableOpacity
-            style={[dynamicStyles.tab, activeTab === 'all' && dynamicStyles.activeTab]}
-            onPress={() => handleTabChange('all')}
-            activeOpacity={0.7}
-          >
-            <Text style={[dynamicStyles.tabText, activeTab === 'all' && dynamicStyles.activeTabText]}>
-              🏆 {t('achievements.allAchievements')}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[dynamicStyles.tab, activeTab === 'streak' && dynamicStyles.activeTab]}
-            onPress={() => handleTabChange('streak')}
-            activeOpacity={0.7}
-          >
-            <Text style={[dynamicStyles.tabText, activeTab === 'streak' && dynamicStyles.activeTabText]}>
-              🔥 {currentLanguage === 'es' ? 'Racha' : currentLanguage === 'en' ? 'Streak' : 'Streak'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[dynamicStyles.tab, activeTab === 'writing' && dynamicStyles.activeTab]}
-            onPress={() => handleTabChange('writing')}
-            activeOpacity={0.7}
-          >
-            <Text style={[dynamicStyles.tabText, activeTab === 'writing' && dynamicStyles.activeTabText]}>
-              📝 {t('achievements.writingAchievements')}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[dynamicStyles.tab, activeTab === 'goals' && dynamicStyles.activeTab]}
-            onPress={() => handleTabChange('goals')}
-            activeOpacity={0.7}
-          >
-            <Text style={[dynamicStyles.tabText, activeTab === 'goals' && dynamicStyles.activeTabText]}>
-              🎯 {t('achievements.tasksAchievements')}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[dynamicStyles.tab, activeTab === 'mood' && dynamicStyles.activeTab]}
-            onPress={() => handleTabChange('mood')}
-            activeOpacity={0.7}
-          >
-            <Text style={[dynamicStyles.tabText, activeTab === 'mood' && dynamicStyles.activeTabText]}>
-              💪 {t('achievements.healthAchievements')}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Content */}
         <ScrollView
           style={dynamicStyles.content}
           contentContainerStyle={{ paddingBottom: 120 }}
-          showsVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator={true}
         >
+          {/* Header */}
+          <View style={dynamicStyles.header}>
+            <Text style={dynamicStyles.headerTitle}>{t('achievements.myAchievements')}</Text>
+            <Text style={dynamicStyles.headerSubtitle}>
+              {t('achievements.discoverAchievements')}
+            </Text>
+          </View>
+
+          {/* Stats */}
+          <View style={dynamicStyles.statsContainer}>
+            <View style={dynamicStyles.statCard}>
+              <Text style={dynamicStyles.statNumber}>{stats.unlocked}</Text>
+              <Text style={dynamicStyles.statLabel}>{t('achievements.earned')}</Text>
+            </View>
+            <View style={dynamicStyles.statCard}>
+              <Text style={dynamicStyles.statNumber}>{stats.total}</Text>
+              <Text style={dynamicStyles.statLabel}>{t('achievements.total')}</Text>
+            </View>
+            <View style={dynamicStyles.statCard}>
+              <Text style={dynamicStyles.statNumber}>{Math.round(stats.completionRate)}%</Text>
+              <Text style={dynamicStyles.statLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                {t('achievements.completion')}
+              </Text>
+            </View>
+          </View>
+
+          {/* Tab Bar */}
+          <View style={dynamicStyles.tabBar}>
+            <TouchableOpacity
+              style={[dynamicStyles.tab, activeTab === 'all' && dynamicStyles.activeTab]}
+              onPress={() => handleTabChange('all')}
+              activeOpacity={0.7}
+            >
+              <Text style={[dynamicStyles.tabText, activeTab === 'all' && dynamicStyles.activeTabText]}>
+                🏆 {t('achievements.allAchievements')}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[dynamicStyles.tab, activeTab === 'streak' && dynamicStyles.activeTab]}
+              onPress={() => handleTabChange('streak')}
+              activeOpacity={0.7}
+            >
+              <Text style={[dynamicStyles.tabText, activeTab === 'streak' && dynamicStyles.activeTabText]}>
+                🔥 {currentLanguage === 'es' ? 'Racha' : currentLanguage === 'en' ? 'Streak' : 'Streak'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[dynamicStyles.tab, activeTab === 'writing' && dynamicStyles.activeTab]}
+              onPress={() => handleTabChange('writing')}
+              activeOpacity={0.7}
+            >
+              <Text style={[dynamicStyles.tabText, activeTab === 'writing' && dynamicStyles.activeTabText]}>
+                📝 {t('achievements.writingAchievements')}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[dynamicStyles.tab, activeTab === 'goals' && dynamicStyles.activeTab]}
+              onPress={() => handleTabChange('goals')}
+              activeOpacity={0.7}
+            >
+              <Text style={[dynamicStyles.tabText, activeTab === 'goals' && dynamicStyles.activeTabText]}>
+                🎯 {t('achievements.tasksAchievements')}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[dynamicStyles.tab, activeTab === 'mood' && dynamicStyles.activeTab]}
+              onPress={() => handleTabChange('mood')}
+              activeOpacity={0.7}
+            >
+              <Text style={[dynamicStyles.tabText, activeTab === 'mood' && dynamicStyles.activeTabText]}>
+                💪 {t('achievements.healthAchievements')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Achievement cards */}
           <View style={dynamicStyles.achievementsGrid}>
             {getFilteredAchievements().map(renderAchievementCard)}
           </View>

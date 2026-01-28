@@ -6,7 +6,11 @@ import { NavigationContainer, useNavigationContainerRef } from '@react-navigatio
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { enableScreens } from 'react-native-screens';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
+
+// Native ekranlar: sayfa geçişlerinde takılmayı azaltır
+enableScreens(true);
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { LanguageProvider, useLanguage } from './src/contexts/LanguageContext';
 import { TimerProvider } from './src/contexts/TimerContext';
@@ -480,42 +484,36 @@ function AppNavigator() {
     );
   }
 
-  // Optimized transition config for faster navigation
+  // Geçişleri hızlandır, takılmayı azalt
   const transitionConfig = {
     transitionSpec: {
       open: {
         animation: 'timing' as const,
-        config: {
-          duration: 200, // Daha hızlı geçiş (default 300ms)
-        },
+        config: { duration: 180 },
       },
       close: {
         animation: 'timing' as const,
-        config: {
-          duration: 200, // Daha hızlı geçiş (default 300ms)
-        },
+        config: { duration: 180 },
       },
     },
-    cardStyleInterpolator: ({ current, layouts }: any) => {
-      return {
-        cardStyle: {
-          transform: [
-            {
-              translateX: current.progress.interpolate({
-                inputRange: [0, 1],
-                outputRange: [layouts.screen.width, 0],
-              }),
-            },
-          ],
-        },
-      };
-    },
+    cardStyleInterpolator: ({ current, layouts }: any) => ({
+      cardStyle: {
+        transform: [
+          {
+            translateX: current.progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: [layouts.screen.width, 0],
+            }),
+          },
+        ],
+      },
+    }),
   };
 
   return (
     <NavigationContainer ref={navigationRef} linking={linking}>
-      <Stack.Navigator 
-        screenOptions={{ 
+      <Stack.Navigator
+        screenOptions={{
           headerShown: false,
           ...transitionConfig,
           gestureEnabled: true,
@@ -537,7 +535,13 @@ function AppNavigator() {
           component={AuthCallbackScreen} 
           options={{ headerShown: false, ...transitionConfig }} 
         />
-        <Stack.Screen name="MainTabs" component={MainTabs} />
+        <Stack.Screen 
+          name="MainTabs" 
+          component={MainTabs}
+          options={{
+            gestureEnabled: false, // Anasayfada sağa kaydırınca Auth'a gitmesin
+          }}
+        />
             <Stack.Screen
               name="WriteDiary"
               component={WriteDiaryScreen}

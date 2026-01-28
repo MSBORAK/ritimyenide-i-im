@@ -49,12 +49,13 @@ export function withSwipeableTab<P extends object>(
           navigateToTab(nextTab);
         }
       }
-      // Sağa kaydırma (önceki tab)
+      // Sağa kaydırma (önceki tab) - Dashboard'da (index 0) devre dışı
       else if (translationX > minSwipeDistance || velocityX > minSwipeVelocity) {
         if (currentIndex > 0) {
           const prevTab = TABS[currentIndex - 1];
           navigateToTab(prevTab);
         }
+        // Dashboard'da (index 0) sağa kaydırma hiçbir şey yapmaz
       }
     }, [currentIndex, navigateToTab]);
 

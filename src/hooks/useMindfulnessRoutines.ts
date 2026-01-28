@@ -74,7 +74,7 @@ export const useMindfulnessRoutines = (userId?: string) => {
 
   // Update routine titles when language changes
   useEffect(() => {
-    if (morningRoutines.length > 0 || eveningRoutines.length > 0) {
+    if (!loading && (morningRoutines.length > 0 || eveningRoutines.length > 0)) {
       const { morning, evening } = initializeRoutines();
       setMorningRoutines(prev => prev.map((r, i) => ({
         ...r,
@@ -85,7 +85,7 @@ export const useMindfulnessRoutines = (userId?: string) => {
         title: evening[i]?.title || r.title,
       })));
     }
-  }, [currentLanguage, initializeRoutines]);
+  }, [currentLanguage, initializeRoutines, loading]);
 
   const saveRoutines = async (type: 'morning' | 'evening', routines: RoutineItem[]) => {
     try {

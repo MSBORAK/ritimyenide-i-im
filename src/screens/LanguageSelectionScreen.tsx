@@ -43,7 +43,7 @@ const LanguageSelectionScreen: React.FC<LanguageSelectionScreenProps> = ({ navig
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: 20,
-      paddingTop: 60,
+      paddingTop: 10,
       paddingBottom: 20,
       backgroundColor: currentTheme.colors.background,
     },

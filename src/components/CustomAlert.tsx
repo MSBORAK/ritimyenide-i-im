@@ -125,14 +125,13 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       paddingHorizontal: 20,
       paddingVertical: Platform.OS === 'ios' ? 15 : 15, // Less padding for taller modal
     },
-    // Beyaz kart: sabit yükseklik, başlık ve buton sabit, sadece orta alan scroll
+    // Beyaz kart: maksimum yükseklik, başlık ve buton sabit, orta alan scroll
     container: {
       backgroundColor: currentTheme.colors.card,
       borderRadius: 24,
       padding: 0,
       width: width * 0.9,
       maxWidth: 400,
-      height: modalHeight,
       maxHeight: modalHeight,
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 10 },
@@ -179,9 +178,9 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       textAlign: 'center',
       marginBottom: 8,
     },
-    // Orta alan: sadece burası scroll olacak (flex: 1 + minHeight: 0 zorunlu)
+    // Orta alan: sadece burası scroll olacak
     content: {
-      flex: 1,
+      flexShrink: 1,
       padding: 20,
       minHeight: 0,
       overflow: 'hidden',
@@ -277,7 +276,7 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
           {/* Orta metin alanı: sadece burası ScrollView ile kayar */}
           <View style={dynamicStyles.content}>
             <ScrollView
-              style={{ height: scrollAreaHeight }}
+              style={{ maxHeight: scrollAreaHeight }}
               contentContainerStyle={dynamicStyles.scrollContent}
               showsVerticalScrollIndicator={true}
               bounces={true}

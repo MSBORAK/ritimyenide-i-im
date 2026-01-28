@@ -807,7 +807,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: 20,
-      paddingTop: 60,
+      paddingTop: 40,
       paddingBottom: 20,
       position: 'relative',
     },

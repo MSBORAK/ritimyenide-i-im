@@ -54,7 +54,7 @@ export default function InsightsScreen({ navigation }: InsightsScreenProps) {
     },
     header: {
       padding: 20,
-      paddingTop: 60,
+      paddingTop: 40, // Başlığı yukarı almak için azaltıldı (60 → 40)
     },
     title: {
       fontSize: 28,
