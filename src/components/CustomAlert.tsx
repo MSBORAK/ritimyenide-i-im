@@ -6,6 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
+  ScrollView,
+  SafeAreaView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
@@ -100,6 +103,18 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
   };
 
   const typeConfig = getTypeConfig();
+  const { height } = Dimensions.get('window');
+  const safeAreaBottom = Platform.OS === 'ios' ? 34 : 0; // iOS home indicator height
+  const safeAreaTop = Platform.OS === 'ios' ? 44 : 0; // iOS status bar height
+  const padding = 30; // Padding for modal spacing
+  const availableHeight = height - safeAreaTop - safeAreaBottom - padding;
+  // Beyaz kart sabit yükseklik: ekranın %65'i (60-70 arası)
+  const modalHeight = Math.min(availableHeight, height * 0.65);
+
+  // Orta alan (ScrollView) sabit yükseklik: yaklaşık header ~148px, footer ~100px, padding 40
+  const APPROX_HEADER = 148;
+  const APPROX_FOOTER = 100;
+  const scrollAreaHeight = Math.max(150, modalHeight - APPROX_HEADER - APPROX_FOOTER - 40);
 
   const dynamicStyles = StyleSheet.create({
     overlay: {
@@ -108,13 +123,17 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       justifyContent: 'center',
       alignItems: 'center',
       paddingHorizontal: 20,
+      paddingVertical: Platform.OS === 'ios' ? 15 : 15, // Less padding for taller modal
     },
+    // Beyaz kart: sabit yükseklik, başlık ve buton sabit, sadece orta alan scroll
     container: {
       backgroundColor: currentTheme.colors.card,
       borderRadius: 24,
       padding: 0,
       width: width * 0.9,
       maxWidth: 400,
+      height: modalHeight,
+      maxHeight: modalHeight,
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: 0.25,
@@ -122,15 +141,20 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       elevation: 10,
       borderWidth: 2,
       borderColor: typeConfig.borderColor,
+      overflow: 'hidden',
+      flexDirection: 'column',
+      flex: 0,
     },
+    // Başlık (Privacy Policy): sabit, scroll dışında
     header: {
       backgroundColor: typeConfig.bgColor,
       borderTopLeftRadius: 22,
       borderTopRightRadius: 22,
-      padding: 24,
+      padding: 20,
       alignItems: 'center',
       borderBottomWidth: 1,
       borderBottomColor: typeConfig.borderColor,
+      flexShrink: 0,
     },
     iconContainer: {
       width: 64,
@@ -155,18 +179,33 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       textAlign: 'center',
       marginBottom: 8,
     },
+    // Orta alan: sadece burası scroll olacak (flex: 1 + minHeight: 0 zorunlu)
     content: {
-      padding: 24,
+      flex: 1,
+      padding: 20,
+      minHeight: 0,
+      overflow: 'hidden',
+    },
+    scrollContent: {
+      paddingBottom: 48,
+      flexGrow: 0,
     },
     message: {
       fontSize: 16,
       color: currentTheme.colors.text,
-      textAlign: 'center',
+      textAlign: 'left',
       lineHeight: 24,
-      marginBottom: 24,
+      flexShrink: 0,
     },
+    // OK butonu: sabit, scroll dışında
     buttonContainer: {
       gap: 12,
+      padding: 20,
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: currentTheme.colors.border + '30',
+      backgroundColor: currentTheme.colors.card,
+      flexShrink: 0,
     },
     button: {
       paddingVertical: 16,
@@ -211,16 +250,15 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableOpacity 
-        style={dynamicStyles.overlay}
-        activeOpacity={1}
-        onPress={onClose}
-      >
-        <TouchableOpacity 
-          style={dynamicStyles.container}
-          activeOpacity={1}
-          onPress={(e) => e.stopPropagation()}
-        >
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
+        <View style={dynamicStyles.overlay}>
+          {/* Arka plana basınca kapanır; karta basınca ScrollView scroll alır */}
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={onClose}
+          />
+          <View style={dynamicStyles.container}>
           {/* Close Button */}
           {onClose && (
             <TouchableOpacity style={dynamicStyles.closeButton} onPress={onClose}>
@@ -228,7 +266,7 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
             </TouchableOpacity>
           )}
 
-          {/* Header */}
+          {/* Header - sabit */}
           <View style={dynamicStyles.header}>
             <View style={dynamicStyles.iconContainer}>
               <Ionicons name={typeConfig.icon} size={32} color={typeConfig.iconColor} />
@@ -236,12 +274,25 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
             <Text style={dynamicStyles.title}>{title}</Text>
           </View>
 
-          {/* Content */}
+          {/* Orta metin alanı: sadece burası ScrollView ile kayar */}
           <View style={dynamicStyles.content}>
-            <Text style={dynamicStyles.message}>{message}</Text>
+            <ScrollView
+              style={{ height: scrollAreaHeight }}
+              contentContainerStyle={dynamicStyles.scrollContent}
+              showsVerticalScrollIndicator={true}
+              bounces={true}
+              keyboardShouldPersistTaps="handled"
+              scrollEnabled={true}
+              nestedScrollEnabled={true}
+            >
+              <Text style={dynamicStyles.message} selectable={true}>
+                {message || 'No content available'}
+              </Text>
+            </ScrollView>
+          </View>
 
-            {/* Buttons */}
-            <View style={dynamicStyles.buttonContainer}>
+          {/* OK butonu - sabit */}
+          <View style={dynamicStyles.buttonContainer}>
               {primaryButton && (
                 <TouchableOpacity
                   style={[
@@ -311,10 +362,10 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
                   </Text>
                 </TouchableOpacity>
               )}
-            </View>
           </View>
-        </TouchableOpacity>
-      </TouchableOpacity>
+          </View>
+        </View>
+      </SafeAreaView>
     </Modal>
   );
 };
