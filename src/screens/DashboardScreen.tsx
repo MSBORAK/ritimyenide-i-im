@@ -714,7 +714,7 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
       const today = getTodayMood();
       const moodValue = today && typeof today === 'object' && 'value' in today ? today.value : 3;
       const moodType = moodValue >= 5 ? 'happy' : moodValue === 4 ? 'happy' : moodValue === 3 ? 'neutral' : 'sad';
-      setDailyInspiration(getInspirationByMood(moodType as any));
+      setDailyInspiration(getInspirationByMood(moodType as any, currentLanguage));
     }
   };
 
@@ -735,7 +735,7 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
       else if (moodValue === 3) moodType = 'neutral'; // Yorgun
       else if (moodValue <= 2) moodType = 'sad';     // Üzgün/Normal
       
-      const newMessage = getInspirationByMood(moodType);
+      const newMessage = getInspirationByMood(moodType, currentLanguage);
       setDailyInspiration(newMessage);
       
       // Kaydet
@@ -2478,9 +2478,9 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
   const streakBadges = getStreakBadges();
 
   const displayName = isAnonymous 
-    ? (currentLanguage === 'tr' ? 'Misafir' : 'Guest')
-    : (profile?.full_name || user?.displayName || user?.email || (currentLanguage === 'tr' ? 'Misafir' : 'Guest'));
-  const greeting = getGreetingMessage(getUserTimezone(), currentLanguage as 'tr' | 'en');
+    ? (currentLanguage === 'tr' ? 'Misafir' : currentLanguage === 'es' ? 'Invitado' : 'Guest')
+    : (profile?.full_name || user?.displayName || user?.email || (currentLanguage === 'tr' ? 'Misafir' : currentLanguage === 'es' ? 'Invitado' : 'Guest'));
+  const greeting = getGreetingMessage(getUserTimezone(), currentLanguage as 'tr' | 'en' | 'es');
 
   return (
     <>
@@ -2811,7 +2811,7 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
         </Text>
         <Text style={dynamicStyles.userGreeting}>
           {replaceNickname(greeting, isAnonymous 
-            ? (currentLanguage === 'tr' ? 'Misafir' : 'Guest')
+            ? (currentLanguage === 'tr' ? 'Misafir' : currentLanguage === 'es' ? 'Invitado' : 'Guest')
             : (user?.nickname || displayName))}
         </Text>
         <Text style={dynamicStyles.userEmail}>{t('dashboard.howAreYou')}</Text>

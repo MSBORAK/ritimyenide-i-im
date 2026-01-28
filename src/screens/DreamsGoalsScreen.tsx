@@ -37,7 +37,7 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
   
   // App Tour
   const tour = useAppTour(navigation, 'DreamsGoals');
-  const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const {
     dreams,
     goals,

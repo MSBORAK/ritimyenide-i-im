@@ -30,7 +30,7 @@ interface DiaryDetailScreenProps {
 export default function DiaryDetailScreen({ navigation, route }: DiaryDetailScreenProps) {
   const { currentTheme } = useTheme();
   const { t, currentLanguage } = useLanguage();
-  const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const { entry } = route.params;
   const [questionsExpanded, setQuestionsExpanded] = useState<boolean>(false);
 

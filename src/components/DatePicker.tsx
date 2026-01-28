@@ -33,7 +33,7 @@ export default function DatePicker({
 }: DatePickerProps) {
   const { currentTheme } = useTheme();
   const { currentLanguage } = useLanguage();
-  const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const [showModal, setShowModal] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
@@ -78,9 +78,9 @@ export default function DatePicker({
     const dateUTC = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     
     if (dateUTC.getTime() === todayUTC.getTime()) {
-      return locale.startsWith('tr') ? 'Bugün' : 'Today';
+      return locale.startsWith('tr') ? 'Bugün' : locale.startsWith('es') ? 'Hoy' : 'Today';
     } else if (dateUTC.getTime() === tomorrowUTC.getTime()) {
-      return locale.startsWith('tr') ? 'Yarın' : 'Tomorrow';
+      return locale.startsWith('tr') ? 'Yarın' : locale.startsWith('es') ? 'Mañana' : 'Tomorrow';
     } else {
       return date.toLocaleDateString(locale, {
         day: 'numeric',

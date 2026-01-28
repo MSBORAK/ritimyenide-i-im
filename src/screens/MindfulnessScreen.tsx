@@ -270,75 +270,169 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
     loadWeeklyStats();
   }, [activeTab, user?.uid]);
 
-  const positiveAffirmations = [
-    // Günlük Motivasyon
-    "Bugün harika bir gün olacak! 🌟",
-    "Her gün yeni fırsatlar sunuyor 🚀",
-    "Bugün kendime karşı nazik olacağım 🤗",
-    "Bugün pozitif enerjiyle dolu! ✨",
-    "Bugün kendim için en iyisini yapacağım 💪",
-    "Bugün hayallerime bir adım daha yaklaşacağım 🎯",
-    
-    // Öz-Değer & Öz-Sevgi
-    "Ben değerli ve sevilmeye layığım 💖",
-    "Kendime karşı şefkatliyim ve kendimi seviyorum 💕",
-    "Yeterince iyiyim, yeterince değerliyim ✨",
-    "Kendimle barışığım ve huzurluyum 🕊️",
-    "Kendimi olduğum gibi kabul ediyorum 🌸",
-    "Kendime karşı sabırlı ve anlayışlıyım 🤲",
-    "Kendimi sevmeyi hak ediyorum 💝",
-    "Kendime karşı nazik ve şefkatliyim 🌺",
-    
-    // Güç & Güven
-    "İçimde güçlü ve güvenli hissediyorum 💪",
-    "Zorluklar beni güçlendiriyor 🌱",
-    "Her zorluk beni daha güçlü yapıyor ⚡",
-    "Kendime inanıyorum ve güveniyorum 🦁",
-    "İçimdeki gücü hissediyorum ve kullanıyorum 🔥",
-    "Her gün daha güçlü ve daha bilge oluyorum 📚",
-    
-    // Hayaller & Hedefler
-    "Hayallerim gerçek olacak ✨",
-    "Hedeflerime ulaşma gücüne sahibim 🎯",
-    "Her adımım beni hayallerime yaklaştırıyor 🚶‍♀️",
-    "Büyük hayaller kurma cesaretim var 🌈",
-    "Hayallerim için çalışmaya devam ediyorum 💫",
-    
-    // Minnettarlık & Mutluluk
-    "Minettarım ve mutluyum 🙏",
-    "Hayatımdaki güzel şeyler için minnettarım 🌻",
-    "Her gün yeni bir neden buluyorum mutlu olmak için 😊",
-    "Hayat bana gülümsüyor ve ben de ona gülümsüyorum 😄",
-    "İçimde huzur ve mutluluk var 🧘‍♀️",
-    
-    // Cesaret & İlerleme
-    "Korkularıma rağmen ilerlemeye devam ediyorum 🚀",
-    "Her gün yeni bir şey öğreniyorum 📖",
-    "Değişimden korkmuyorum, onu kucaklıyorum 🦋",
-    "Kendime yeni şeyler deneme cesareti veriyorum 🎨",
-    "Hatalarımdan öğreniyor ve büyüyorum 🌱",
-    
-    // Huzur & Denge
-    "İçimde huzur ve denge var ⚖️",
-    "Stresli anlarda bile sakin kalabiliyorum 🌊",
-    "Kendime zaman ayırmayı hak ediyorum ⏰",
-    "İçsel huzurum dışsal kaostan bağımsız 🕯️",
-    "Her nefesimle daha sakin ve huzurlu oluyorum 🧘",
-    
-    // Pozitif Enerji
-    "Pozitif enerjiyle doluyum ve bunu paylaşıyorum ☀️",
-    "İçimdeki ışık parıldıyor ve etrafı aydınlatıyor ✨",
-    "Her gün daha iyi bir versiyonum oluyorum 🌟",
-    "Enerjim yüksek ve hayata hazırım ⚡",
-    "Pozitif düşüncelerle dolu bir gün geçiriyorum 🌈",
-    
-    // Başarı & Gelişim
-    "Her gün biraz daha iyi oluyorum 📈",
-    "Küçük adımlarım büyük değişiklikler yaratıyor 👣",
-    "Kendime verdiğim sözleri tutuyorum ✅",
-    "İlerlemem durmuyor, her gün büyüyorum 🌳",
-    "Başarılarımı kutluyor ve kutlanmayı hak ediyorum 🎉",
-  ];
+  const positiveAffirmations = useMemo(() => {
+    if (currentLanguage === 'es') {
+      return [
+        t('settings.positiveAffirmations.todayGreatDay'),
+        t('settings.positiveAffirmations.everyDayNewOpportunities'),
+        t('settings.positiveAffirmations.todayKindToMyself'),
+        t('settings.positiveAffirmations.todayFullPositiveEnergy'),
+        t('settings.positiveAffirmations.todayBestForMyself'),
+        t('settings.positiveAffirmations.todayCloserToDreams'),
+        t('settings.positiveAffirmations.valuableAndWorthy'),
+        t('settings.positiveAffirmations.compassionateAndLoving'),
+        t('settings.positiveAffirmations.goodEnoughValuableEnough'),
+        t('settings.positiveAffirmations.atPeaceWithMyself'),
+        t('settings.positiveAffirmations.acceptMyselfAsIAm'),
+        t('settings.positiveAffirmations.patientAndUnderstanding'),
+        t('settings.positiveAffirmations.deserveToLoveMyself'),
+        t('settings.positiveAffirmations.kindAndCompassionate'),
+        t('settings.positiveAffirmations.strongAndSecure'),
+        t('settings.positiveAffirmations.challengesStrengthenMe'),
+        t('settings.positiveAffirmations.everyChallengeStronger'),
+        t('settings.positiveAffirmations.believeAndTrustMyself'),
+        t('settings.positiveAffirmations.feelAndUseInnerPower'),
+        t('settings.positiveAffirmations.strongerAndWiserEveryDay'),
+        t('settings.positiveAffirmations.dreamsWillComeTrue'),
+        t('settings.positiveAffirmations.powerToReachGoals'),
+        t('settings.positiveAffirmations.everyStepCloser'),
+        t('settings.positiveAffirmations.courageForBigDreams'),
+        t('settings.positiveAffirmations.workingForDreams'),
+        t('settings.positiveAffirmations.gratefulAndHappy'),
+        t('settings.positiveAffirmations.gratefulForBeautifulThings'),
+        t('settings.positiveAffirmations.everyDayNewReason'),
+        t('settings.positiveAffirmations.lifeSmilingAtMe'),
+        t('settings.positiveAffirmations.peaceAndHappinessWithin'),
+        t('settings.positiveAffirmations.continueDespiteFears'),
+        t('settings.positiveAffirmations.learningSomethingNew'),
+        t('settings.positiveAffirmations.notAfraidOfChange'),
+        t('settings.positiveAffirmations.courageToTryNewThings'),
+        t('settings.positiveAffirmations.learningFromMistakes'),
+        t('settings.positiveAffirmations.peaceAndBalanceWithin'),
+        t('settings.positiveAffirmations.calmInStressfulMoments'),
+        t('settings.positiveAffirmations.deserveTimeForMyself'),
+        t('settings.positiveAffirmations.innerPeaceIndependent'),
+        t('settings.positiveAffirmations.calmerWithEveryBreath'),
+        t('settings.positiveAffirmations.fullOfPositiveEnergy'),
+        t('settings.positiveAffirmations.innerLightShining'),
+        t('settings.positiveAffirmations.betterVersionEveryDay'),
+        t('settings.positiveAffirmations.highEnergyReady'),
+        t('settings.positiveAffirmations.positiveThoughtsDay'),
+        t('settings.positiveAffirmations.betterEveryDay'),
+        t('settings.positiveAffirmations.smallStepsBigChanges'),
+        t('settings.positiveAffirmations.keepingPromisesToMyself'),
+        t('settings.positiveAffirmations.progressNeverStops'),
+        t('settings.positiveAffirmations.celebratingMySuccesses'),
+      ];
+    } else if (currentLanguage === 'en') {
+      return [
+        "Today will be a great day! 🌟",
+        "Every day offers new opportunities 🚀",
+        "Today I will be kind to myself 🤗",
+        "Today I'm full of positive energy! ✨",
+        "Today I will do my best for myself 💪",
+        "Today I will get one step closer to my dreams 🎯",
+        "I am valuable and worthy of love 💖",
+        "I am compassionate with myself and I love myself 💕",
+        "I am good enough, valuable enough ✨",
+        "I am at peace with myself and calm 🕊️",
+        "I accept myself as I am 🌸",
+        "I am patient and understanding with myself 🤲",
+        "I deserve to love myself 💝",
+        "I am kind and compassionate with myself 🌺",
+        "I feel strong and secure inside 💪",
+        "Challenges strengthen me 🌱",
+        "Every challenge makes me stronger ⚡",
+        "I believe in myself and trust myself 🦁",
+        "I feel and use the power within me 🔥",
+        "Every day I become stronger and wiser 📚",
+        "My dreams will come true ✨",
+        "I have the power to reach my goals 🎯",
+        "Every step brings me closer to my dreams 🚶‍♀️",
+        "I have the courage to dream big 🌈",
+        "I keep working for my dreams 💫",
+        "I am grateful and happy 🙏",
+        "I am grateful for the beautiful things in my life 🌻",
+        "Every day I find a new reason to be happy 😊",
+        "Life smiles at me and I smile back 😄",
+        "I have peace and happiness within me 🧘‍♀️",
+        "I keep moving forward despite my fears 🚀",
+        "Every day I learn something new 📖",
+        "I'm not afraid of change, I embrace it 🦋",
+        "I give myself the courage to try new things 🎨",
+        "I learn from my mistakes and grow 🌱",
+        "I have peace and balance within me ⚖️",
+        "I can stay calm even in stressful moments 🌊",
+        "I deserve to take time for myself ⏰",
+        "My inner peace is independent of external chaos 🕯️",
+        "With every breath I become calmer and more peaceful 🧘",
+        "I am full of positive energy and I share it ☀️",
+        "The light within me shines and illuminates around ✨",
+        "Every day I become a better version of myself 🌟",
+        "My energy is high and I'm ready for life ⚡",
+        "I'm having a day full of positive thoughts 🌈",
+        "Every day I get a little better 📈",
+        "My small steps create big changes 👣",
+        "I keep the promises I made to myself ✅",
+        "My progress never stops, I grow every day 🌳",
+        "I celebrate my successes and deserve to be celebrated 🎉",
+      ];
+    } else {
+      // Turkish (default)
+      return [
+        "Bugün harika bir gün olacak! 🌟",
+        "Her gün yeni fırsatlar sunuyor 🚀",
+        "Bugün kendime karşı nazik olacağım 🤗",
+        "Bugün pozitif enerjiyle dolu! ✨",
+        "Bugün kendim için en iyisini yapacağım 💪",
+        "Bugün hayallerime bir adım daha yaklaşacağım 🎯",
+        "Ben değerli ve sevilmeye layığım 💖",
+        "Kendime karşı şefkatliyim ve kendimi seviyorum 💕",
+        "Yeterince iyiyim, yeterince değerliyim ✨",
+        "Kendimle barışığım ve huzurluyum 🕊️",
+        "Kendimi olduğum gibi kabul ediyorum 🌸",
+        "Kendime karşı sabırlı ve anlayışlıyım 🤲",
+        "Kendimi sevmeyi hak ediyorum 💝",
+        "Kendime karşı nazik ve şefkatliyim 🌺",
+        "İçimde güçlü ve güvenli hissediyorum 💪",
+        "Zorluklar beni güçlendiriyor 🌱",
+        "Her zorluk beni daha güçlü yapıyor ⚡",
+        "Kendime inanıyorum ve güveniyorum 🦁",
+        "İçimdeki gücü hissediyorum ve kullanıyorum 🔥",
+        "Her gün daha güçlü ve daha bilge oluyorum 📚",
+        "Hayallerim gerçek olacak ✨",
+        "Hedeflerime ulaşma gücüne sahibim 🎯",
+        "Her adımım beni hayallerime yaklaştırıyor 🚶‍♀️",
+        "Büyük hayaller kurma cesaretim var 🌈",
+        "Hayallerim için çalışmaya devam ediyorum 💫",
+        "Minettarım ve mutluyum 🙏",
+        "Hayatımdaki güzel şeyler için minnettarım 🌻",
+        "Her gün yeni bir neden buluyorum mutlu olmak için 😊",
+        "Hayat bana gülümsüyor ve ben de ona gülümsüyorum 😄",
+        "İçimde huzur ve mutluluk var 🧘‍♀️",
+        "Korkularıma rağmen ilerlemeye devam ediyorum 🚀",
+        "Her gün yeni bir şey öğreniyorum 📖",
+        "Değişimden korkmuyorum, onu kucaklıyorum 🦋",
+        "Kendime yeni şeyler deneme cesareti veriyorum 🎨",
+        "Hatalarımdan öğreniyor ve büyüyorum 🌱",
+        "İçimde huzur ve denge var ⚖️",
+        "Stresli anlarda bile sakin kalabiliyorum 🌊",
+        "Kendime zaman ayırmayı hak ediyorum ⏰",
+        "İçsel huzurum dışsal kaostan bağımsız 🕯️",
+        "Her nefesimle daha sakin ve huzurlu oluyorum 🧘",
+        "Pozitif enerjiyle doluyum ve bunu paylaşıyorum ☀️",
+        "İçimdeki ışık parıldıyor ve etrafı aydınlatıyor ✨",
+        "Her gün daha iyi bir versiyonum oluyorum 🌟",
+        "Enerjim yüksek ve hayata hazırım ⚡",
+        "Pozitif düşüncelerle dolu bir gün geçiriyorum 🌈",
+        "Her gün biraz daha iyi oluyorum 📈",
+        "Küçük adımlarım büyük değişiklikler yaratıyor 👣",
+        "Kendime verdiğim sözleri tutuyorum ✅",
+        "İlerlemem durmuyor, her gün büyüyorum 🌳",
+        "Başarılarımı kutluyor ve kutlanmayı hak ediyorum 🎉",
+      ];
+    }
+  }, [currentLanguage, t]);
 
   const dynamicStyles = StyleSheet.create({
     container: {
@@ -915,7 +1009,7 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
       >
         {/* Header */}
         <View style={dynamicStyles.header}>
-          <Text style={dynamicStyles.headerTitle}>🧘‍♀️ Farkındalık</Text>
+          <Text style={dynamicStyles.headerTitle}>🧘‍♀️ {t('settings.mindfulness')}</Text>
             <Text style={dynamicStyles.headerSubtitle}>
             {t('settings.mindfulnessSubtitle')}
           </Text>
@@ -929,7 +1023,7 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
             activeOpacity={0.7}
           >
             <Text style={[dynamicStyles.tabText, activeTab === 'morning' && dynamicStyles.activeTabText]}>
-              🌅 Sabah
+              🌅 {currentLanguage === 'es' ? 'Mañana' : currentLanguage === 'en' ? 'Morning' : 'Sabah'}
             </Text>
           </TouchableOpacity>
 
@@ -939,7 +1033,7 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
             activeOpacity={0.7}
           >
             <Text style={[dynamicStyles.tabText, activeTab === 'evening' && dynamicStyles.activeTabText]}>
-              🌙 Akşam
+              🌙 {currentLanguage === 'es' ? 'Noche' : currentLanguage === 'en' ? 'Evening' : 'Akşam'}
             </Text>
           </TouchableOpacity>
 
@@ -949,7 +1043,7 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
             activeOpacity={0.7}
           >
             <Text style={[dynamicStyles.tabText, activeTab === 'weekly' && dynamicStyles.activeTabText]}>
-              📊 Haftalık
+              📊 {currentLanguage === 'es' ? 'Semanal' : currentLanguage === 'en' ? 'Weekly' : 'Haftalık'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1006,7 +1100,9 @@ export default function MindfulnessScreen({ navigation }: MindfulnessScreenProps
                 }}
                 activeOpacity={0.8}
               >
-                <Text style={dynamicStyles.modalButtonText}>Harika! 🌟</Text>
+                <Text style={dynamicStyles.modalButtonText}>
+                  {currentLanguage === 'es' ? '¡Genial! 🌟' : currentLanguage === 'en' ? 'Great! 🌟' : 'Harika! 🌟'}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

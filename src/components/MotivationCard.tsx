@@ -547,9 +547,9 @@ export default function MotivationCard({
               color={currentTheme.colors.background + 'B3'} 
             />
             <Text style={styles.priorityText}>
-              {motivation.priority === 'high' ? (t('welcome') === 'Welcome' ? 'Important' : 'Önemli') : 
-               motivation.priority === 'medium' ? (t('welcome') === 'Welcome' ? 'Medium' : 'Orta') : 
-               (t('welcome') === 'Welcome' ? 'Info' : 'Bilgi')}
+              {motivation.priority === 'high' ? t('motivation.important') : 
+               motivation.priority === 'medium' ? t('motivation.medium') :
+               t('motivation.info')}
             </Text>
           </View>
           

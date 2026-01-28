@@ -30,7 +30,7 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
   const { user } = useAuth();
   const { currentTheme } = useTheme();
   const { t, currentLanguage } = useLanguage();
-  const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const {
     achievements,
     userStats,
@@ -155,7 +155,7 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
 
   const getCategoryLabel = (category: string) => {
     const labels = {
-      streak: '🔥 Streak',
+      streak: currentLanguage === 'es' ? '🔥 Racha' : currentLanguage === 'en' ? '🔥 Streak' : '🔥 Streak',
       writing: t('achievements.writing'),
       goals: t('achievements.tasks'),
       mood: t('achievements.health'),
@@ -639,7 +639,7 @@ export default function AchievementsScreen({ navigation }: AchievementsScreenPro
             activeOpacity={0.7}
           >
             <Text style={[dynamicStyles.tabText, activeTab === 'streak' && dynamicStyles.activeTabText]}>
-              🔥 Streak
+              🔥 {currentLanguage === 'es' ? 'Racha' : currentLanguage === 'en' ? 'Streak' : 'Streak'}
             </Text>
           </TouchableOpacity>
 

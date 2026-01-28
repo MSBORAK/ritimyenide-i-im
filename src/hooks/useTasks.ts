@@ -457,7 +457,7 @@ export const useTasks = (userId?: string) => {
         completionRate: dayProgress?.completionRate || 0,
         completedTasks: dayProgress?.completedTasks || 0,
         totalTasks: dayProgress?.totalTasks || 0,
-        day: date.toLocaleDateString((currentLanguage === 'tr' ? 'tr-TR' : 'en-US'), { weekday: 'short' })
+        day: date.toLocaleDateString((currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US'), { weekday: 'short' })
       });
     }
     

@@ -76,57 +76,57 @@ export const PersonalityCard: React.FC<PersonalityCardProps> = ({ onPress }) => 
     )[0];
 
     // Gelişmiş kişilik tipi belirleme
-    let personalityType = currentLanguage === 'en' ? 'New Traveler' : 'Yeni Yolcu';
-    let personalityTraits = currentLanguage === 'en' ? ['Open to discovery', 'Curious', 'Brave'] : ['Keşfetmeye açık', 'Meraklı', 'Cesur'];
+    let personalityType = currentLanguage === 'en' ? 'New Traveler' : currentLanguage === 'es' ? 'Nuevo Viajero' : 'Yeni Yolcu';
+    let personalityTraits = currentLanguage === 'en' ? ['Open to discovery', 'Curious', 'Brave'] : currentLanguage === 'es' ? ['Abierto al descubrimiento', 'Curioso', 'Valiente'] : ['Keşfetmeye açık', 'Meraklı', 'Cesur'];
     let personalityEmoji = '🌱';
     let personalityColor = '#10b981';
-    let personalityDescription = currentLanguage === 'en' ? 'At the beginning of your life journey, every step is a discovery!' : 'Hayat yolculuğunun başında, her adım bir keşif!';
-    let personalityMotivation = currentLanguage === 'en' ? 'You are writing a new story every day!' : 'Her gün yeni bir hikaye yazıyorsun!';
+    let personalityDescription = currentLanguage === 'en' ? 'At the beginning of your life journey, every step is a discovery!' : currentLanguage === 'es' ? '¡Al comienzo de tu viaje por la vida, cada paso es un descubrimiento!' : 'Hayat yolculuğunun başında, her adım bir keşif!';
+    let personalityMotivation = currentLanguage === 'en' ? 'You are writing a new story every day!' : currentLanguage === 'es' ? '¡Estás escribiendo una nueva historia cada día!' : 'Her gün yeni bir hikaye yazıyorsun!';
 
     console.log('🎭 Seviye Kontrol:', { totalEntries, currentStreak });
 
     if (totalEntries >= 100) {
-      personalityType = currentLanguage === 'en' ? 'Soul Master' : 'Ruh Ustası';
-      personalityTraits = currentLanguage === 'en' ? ['Wise', 'Balanced', 'Inner strength'] : ['Bilge', 'Dengeli', 'İçsel güçlü'];
+      personalityType = currentLanguage === 'en' ? 'Soul Master' : currentLanguage === 'es' ? 'Maestro del Alma' : 'Ruh Ustası';
+      personalityTraits = currentLanguage === 'en' ? ['Wise', 'Balanced', 'Inner strength'] : currentLanguage === 'es' ? ['Sabio', 'Equilibrado', 'Fuerza interior'] : ['Bilge', 'Dengeli', 'İçsel güçlü'];
       personalityEmoji = '🧘‍♀️';
       personalityColor = '#8b5cf6';
-      personalityDescription = currentLanguage === 'en' ? 'A person who has reached spiritual maturity and knows the inner world deeply!' : 'Ruhsal olgunluğa ulaşmış, iç dünyasını derinlemesine tanıyan bir kişi!';
-      personalityMotivation = currentLanguage === 'en' ? 'You are a guide of the soul!' : 'Sen bir ruh rehberisin!';
+      personalityDescription = currentLanguage === 'en' ? 'A person who has reached spiritual maturity and knows the inner world deeply!' : currentLanguage === 'es' ? '¡Una persona que ha alcanzado la madurez espiritual y conoce profundamente el mundo interior!' : 'Ruhsal olgunluğa ulaşmış, iç dünyasını derinlemesine tanıyan bir kişi!';
+      personalityMotivation = currentLanguage === 'en' ? 'You are a guide of the soul!' : currentLanguage === 'es' ? '¡Eres un guía del alma!' : 'Sen bir ruh rehberisin!';
     } else if (totalEntries >= 50) {
-      personalityType = currentLanguage === 'en' ? 'Consistency Hero' : 'İstikrar Kahramanı';
-      personalityTraits = currentLanguage === 'en' ? ['Disciplined', 'Determined', 'Reliable'] : ['Disiplinli', 'Kararlı', 'Güvenilir'];
+      personalityType = currentLanguage === 'en' ? 'Consistency Hero' : currentLanguage === 'es' ? 'Héroe de la Constancia' : 'İstikrar Kahramanı';
+      personalityTraits = currentLanguage === 'en' ? ['Disciplined', 'Determined', 'Reliable'] : currentLanguage === 'es' ? ['Disciplinado', 'Determinado', 'Confiable'] : ['Disiplinli', 'Kararlı', 'Güvenilir'];
       personalityEmoji = '💪';
       personalityColor = '#f59e0b';
-      personalityDescription = currentLanguage === 'en' ? 'You have the discipline and determination to reach your goals!' : 'Hedeflerine ulaşmak için gerekli disiplin ve kararlılığa sahip!';
-      personalityMotivation = currentLanguage === 'en' ? 'Your consistency will take you to the top!' : 'İstikrarın seni zirveye taşıyacak!';
+      personalityDescription = currentLanguage === 'en' ? 'You have the discipline and determination to reach your goals!' : currentLanguage === 'es' ? '¡Tienes la disciplina y determinación para alcanzar tus metas!' : 'Hedeflerine ulaşmak için gerekli disiplin ve kararlılığa sahip!';
+      personalityMotivation = currentLanguage === 'en' ? 'Your consistency will take you to the top!' : currentLanguage === 'es' ? '¡Tu constancia te llevará a la cima!' : 'İstikrarın seni zirveye taşıyacak!';
     } else if (totalEntries >= 30) {
-      personalityType = currentLanguage === 'en' ? 'Growth Warrior' : 'Gelişim Savaşçısı';
-      personalityTraits = currentLanguage === 'en' ? ['Goal-oriented', 'Progressive', 'Motivated'] : ['Hedef odaklı', 'İlerici', 'Motivasyonlu'];
+      personalityType = currentLanguage === 'en' ? 'Growth Warrior' : currentLanguage === 'es' ? 'Guerrero del Crecimiento' : 'Gelişim Savaşçısı';
+      personalityTraits = currentLanguage === 'en' ? ['Goal-oriented', 'Progressive', 'Motivated'] : currentLanguage === 'es' ? ['Orientado a objetivos', 'Progresivo', 'Motivado'] : ['Hedef odaklı', 'İlerici', 'Motivasyonlu'];
       personalityEmoji = '🎯';
       personalityColor = '#3b82f6';
-      personalityDescription = currentLanguage === 'en' ? 'Always focused on growth, moving towards goals with determination!' : 'Sürekli gelişim odaklı, hedeflerine kararlılıkla ilerleyen!';
-      personalityMotivation = currentLanguage === 'en' ? 'Your growth knows no bounds!' : 'Gelişimin sınır tanımıyor!';
+      personalityDescription = currentLanguage === 'en' ? 'Always focused on growth, moving towards goals with determination!' : currentLanguage === 'es' ? '¡Siempre enfocado en el crecimiento, avanzando hacia tus metas con determinación!' : 'Sürekli gelişim odaklı, hedeflerine kararlılıkla ilerleyen!';
+      personalityMotivation = currentLanguage === 'en' ? 'Your growth knows no bounds!' : currentLanguage === 'es' ? '¡Tu crecimiento no conoce límites!' : 'Gelişimin sınır tanımıyor!';
     } else if (totalEntries >= 15) {
-      personalityType = currentLanguage === 'en' ? 'Discovery Hunter' : 'Keşif Avcısı';
-      personalityTraits = currentLanguage === 'en' ? ['Curious', 'Experimental', 'Open-minded'] : ['Meraklı', 'Deneyimci', 'Açık fikirli'];
+      personalityType = currentLanguage === 'en' ? 'Discovery Hunter' : currentLanguage === 'es' ? 'Cazador de Descubrimientos' : 'Keşif Avcısı';
+      personalityTraits = currentLanguage === 'en' ? ['Curious', 'Experimental', 'Open-minded'] : currentLanguage === 'es' ? ['Curioso', 'Experimental', 'De mente abierta'] : ['Meraklı', 'Deneyimci', 'Açık fikirli'];
       personalityEmoji = '🔍';
       personalityColor = '#06b6d4';
-      personalityDescription = currentLanguage === 'en' ? 'Open to discovering every detail of life, eager to learn!' : 'Hayatın her detayını keşfetmeye açık, öğrenmeye istekli!';
-      personalityMotivation = currentLanguage === 'en' ? 'Every discovery makes you grow!' : 'Her keşif seni büyütüyor!';
+      personalityDescription = currentLanguage === 'en' ? 'Open to discovering every detail of life, eager to learn!' : currentLanguage === 'es' ? '¡Abierto a descubrir cada detalle de la vida, ansioso por aprender!' : 'Hayatın her detayını keşfetmeye açık, öğrenmeye istekli!';
+      personalityMotivation = currentLanguage === 'en' ? 'Every discovery makes you grow!' : currentLanguage === 'es' ? '¡Cada descubrimiento te hace crecer!' : 'Her keşif seni büyütüyor!';
     } else if (totalEntries >= 5) {
-      personalityType = currentLanguage === 'en' ? 'Traveler' : 'Yolcu';
-      personalityTraits = currentLanguage === 'en' ? ['Brave', 'Hopeful', 'Determined'] : ['Cesur', 'Umutlu', 'Kararlı'];
+      personalityType = currentLanguage === 'en' ? 'Traveler' : currentLanguage === 'es' ? 'Viajero' : 'Yolcu';
+      personalityTraits = currentLanguage === 'en' ? ['Brave', 'Hopeful', 'Determined'] : currentLanguage === 'es' ? ['Valiente', 'Esperanzado', 'Determinado'] : ['Cesur', 'Umutlu', 'Kararlı'];
       personalityEmoji = '🚶‍♀️';
       personalityColor = '#84cc16';
-      personalityDescription = currentLanguage === 'en' ? 'Just starting your journey, growing with every step!' : 'Yolculuğuna yeni başlamış, her adımda büyüyen!';
-      personalityMotivation = currentLanguage === 'en' ? 'Every step makes you stronger!' : 'Her adım seni daha güçlü yapıyor!';
+      personalityDescription = currentLanguage === 'en' ? 'Just starting your journey, growing with every step!' : currentLanguage === 'es' ? '¡Acabas de comenzar tu viaje, creciendo con cada paso!' : 'Yolculuğuna yeni başlamış, her adımda büyüyen!';
+      personalityMotivation = currentLanguage === 'en' ? 'Every step makes you stronger!' : currentLanguage === 'es' ? '¡Cada paso te hace más fuerte!' : 'Her adım seni daha güçlü yapıyor!';
     } else if (totalEntries >= 1) {
-      personalityType = currentLanguage === 'en' ? 'New Traveler' : 'Yeni Yolcu';
-      personalityTraits = currentLanguage === 'en' ? ['Open to discovery', 'Curious', 'Brave'] : ['Keşfetmeye açık', 'Meraklı', 'Cesur'];
+      personalityType = currentLanguage === 'en' ? 'New Traveler' : currentLanguage === 'es' ? 'Nuevo Viajero' : 'Yeni Yolcu';
+      personalityTraits = currentLanguage === 'en' ? ['Open to discovery', 'Curious', 'Brave'] : currentLanguage === 'es' ? ['Abierto al descubrimiento', 'Curioso', 'Valiente'] : ['Keşfetmeye açık', 'Meraklı', 'Cesur'];
       personalityEmoji = '🌱';
       personalityColor = '#10b981';
-      personalityDescription = currentLanguage === 'en' ? 'At the beginning of your life journey, every step is a discovery!' : 'Hayat yolculuğunun başında, her adım bir keşif!';
-      personalityMotivation = currentLanguage === 'en' ? 'You are writing a new story every day!' : 'Her gün yeni bir hikaye yazıyorsun!';
+      personalityDescription = currentLanguage === 'en' ? 'At the beginning of your life journey, every step is a discovery!' : currentLanguage === 'es' ? '¡Al comienzo de tu viaje por la vida, cada paso es un descubrimiento!' : 'Hayat yolculuğunun başında, her adım bir keşif!';
+      personalityMotivation = currentLanguage === 'en' ? 'You are writing a new story every day!' : currentLanguage === 'es' ? '¡Estás escribiendo una nueva historia cada día!' : 'Her gün yeni bir hikaye yazıyorsun!';
     }
 
     // Wellness skoru hesapla

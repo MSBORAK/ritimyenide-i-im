@@ -227,14 +227,14 @@ export default function AuthScreen() {
     if (loading) return;
 
     if (!email) {
-      showToast('Lütfen email adresinizi girin', 'error');
+      showToast(t('auth.pleaseEnterEmail'), 'error');
       return;
     }
 
     // Email format kontrolü
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
-      showToast('Geçersiz email adresi', 'error');
+      showToast(t('auth.invalidEmail'), 'error');
       return;
     }
 
@@ -256,15 +256,15 @@ export default function AuthScreen() {
         // State'i güncelle
         setOtpSent(true);
         setCountdown(60); // 60 saniye geri sayım başlat
-        showToast('📧 Kod email\'inize gönderildi. Lütfen email kutunuzu kontrol edin.', 'success');
+        showToast(t('auth.codeSentToEmail'), 'success');
       } else {
-        const errorMsg = result?.error || 'Kod gönderilemedi';
+        const errorMsg = result?.error || t('auth.codeCouldNotBeSent');
         console.error('❌ OTP başarısız:', errorMsg);
         showToast(errorMsg, 'error');
       }
     } catch (error: any) {
       console.error('❌ OTP catch hatası:', error);
-      showToast(error?.message || 'Bir hata oluştu', 'error');
+      showToast(error?.message || t('auth.unknownError'), 'error');
     } finally {
       setLoading(false);
     }
@@ -274,7 +274,7 @@ export default function AuthScreen() {
     if (loading) return;
 
     if (!otp || otp.length !== 6) {
-      showToast('Lütfen 6 haneli kodu girin', 'error');
+      showToast(t('auth.enterSixDigitCode'), 'error');
       return;
     }
 
@@ -287,7 +287,7 @@ export default function AuthScreen() {
       });
 
       if (result.success) {
-        showToast('✅ Giriş başarılı!', 'success');
+        showToast(t('auth.signInSuccess'), 'success');
         
         // User state'ini yenile
         await refreshUser();
@@ -304,11 +304,11 @@ export default function AuthScreen() {
           navigation.navigate('MainTabs' as never);
         }, 1000);
       } else {
-        showToast(result.error || 'Geçersiz kod', 'error');
+        showToast(result.error || t('auth.invalidOtp'), 'error');
         setOtpCode(''); // OTP'yi temizle
       }
     } catch (error: any) {
-      showToast(error?.message || 'Kod doğrulanamadı', 'error');
+      showToast(error?.message || t('auth.codeCouldNotBeVerified'), 'error');
       setOtpCode(''); // OTP'yi temizle
     } finally {
       setLoading(false);
@@ -338,13 +338,13 @@ export default function AuthScreen() {
           end={{ x: 1, y: 1 }}
         >
           <Text style={dynamicStyles.title}>
-            {otpSent ? '📧 Kodu Girin' : '🔐 Giriş Yap'}
+            {otpSent ? t('auth.enterCodeTitle') : t('auth.signIn')}
           </Text>
           
           <Text style={dynamicStyles.subtitle}>
             {otpSent 
-              ? 'Email\'inize gönderilen 6 haneli kodu girin'
-              : 'Email adresinize gönderilecek kod ile giriş yapın'
+              ? t('auth.enterCodeSubtitle')
+              : t('auth.signInSubtitle')
             }
           </Text>
 
@@ -352,12 +352,12 @@ export default function AuthScreen() {
             <>
               {/* Email Input */}
               <View style={dynamicStyles.inputContainer}>
-                <Text style={dynamicStyles.label}>Email Adresi</Text>
+                <Text style={dynamicStyles.label}>{t('auth.emailAddress')}</Text>
                 <TextInput
                   style={dynamicStyles.input}
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="email@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   placeholderTextColor="#9ca3af"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -380,7 +380,7 @@ export default function AuthScreen() {
                   fontWeight: '700',
                   letterSpacing: 0.5,
                 }]}>
-                  {loading ? 'Gönderiliyor...' : '📧 Kod Gönder'}
+                  {loading ? t('auth.sending') : t('auth.sendCode')}
                 </Text>
               </TouchableOpacity>
             </>
@@ -388,7 +388,7 @@ export default function AuthScreen() {
             <>
               {/* Email göster (değiştirilemez) */}
               <View style={dynamicStyles.inputContainer}>
-                <Text style={dynamicStyles.label}>Email Adresi</Text>
+                <Text style={dynamicStyles.label}>{t('auth.emailAddress')}</Text>
                 <TextInput
                   style={[dynamicStyles.input, { opacity: 0.6 }]}
                   value={email}
@@ -430,8 +430,8 @@ export default function AuthScreen() {
                   fontWeight: '600',
                 }}>
                   {countdown > 0 
-                    ? `Kod tekrar gönderilebilir (${countdown}s)`
-                    : '📧 Kodu Tekrar Gönder'
+                    ? t('auth.codeCanBeResent').replace('{{seconds}}', countdown.toString())
+                    : t('auth.resendCodeButton')
                   }
                 </Text>
               </TouchableOpacity>
@@ -455,7 +455,7 @@ export default function AuthScreen() {
                   fontSize: 14,
                   fontWeight: '500',
                 }}>
-                  ✏️ Email'i Değiştir
+                  {t('auth.changeEmailButton')}
                 </Text>
               </TouchableOpacity>
             </>

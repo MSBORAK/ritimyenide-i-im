@@ -884,6 +884,8 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       fontWeight: '700',
       color: currentTheme.colors.background,
       fontFamily: 'Poppins_700Bold',
+      textAlign: 'center',
+      width: '100%',
     },
 
     // Görevler Bölümü
@@ -1582,7 +1584,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
             <View style={dynamicStyles.inputGroup}>
               <Text style={dynamicStyles.inputLabel}>{t('tasks.duration')}</Text>
               <Text style={{ fontSize: 12, color: currentTheme.colors.muted, marginBottom: 4 }}>
-                Görevi tamamlamak için tahmini süre (dakika)
+                {t('tasks.estimatedTimeDescription')}
               </Text>
               <TextInput
                 style={dynamicStyles.textInput}
@@ -1602,8 +1604,8 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
                 {(() => {
                   const today = new Date().toISOString().split('T')[0];
                   return taskDate > today 
-                    ? 'Gelecek tarih seçtiniz → Tek seferlik görev olacak' 
-                    : 'Bugün veya geçmiş tarih → Sıklık seçebilirsiniz';
+                    ? t('tasks.futureDateMessage')
+                    : t('tasks.pastOrTodayMessage');
                 })()}
               </Text>
               <TextInput
@@ -1637,13 +1639,13 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
               <View style={dynamicStyles.inputGroup}>
                 <Text style={dynamicStyles.inputLabel}>{t('tasks.frequency')}</Text>
                 <Text style={{ fontSize: 12, color: currentTheme.colors.muted, marginBottom: 8 }}>
-                  Görev ne sıklıkla tekrarlansın?
+                  {t('tasks.frequencyQuestion')}
                 </Text>
                 <View style={dynamicStyles.frequencyContainer}>
                   {[
-                    { key: 'daily', label: t('tasks.daily'), emoji: '📅', description: 'Her gün' },
-                    { key: 'weekly', label: t('tasks.weekly'), emoji: '📆', description: 'Her hafta' },
-                    { key: 'monthly', label: t('tasks.monthly'), emoji: '🗓️', description: 'Her ay' },
+                    { key: 'daily', label: t('tasks.daily'), emoji: '📅', description: t('tasks.everyDay') },
+                    { key: 'weekly', label: t('tasks.weekly'), emoji: '📆', description: t('tasks.everyWeek') },
+                    { key: 'monthly', label: t('tasks.monthly'), emoji: '🗓️', description: t('tasks.everyMonth') },
                   ].map((freq) => (
                     <TouchableOpacity
                       key={freq.key}
@@ -1694,14 +1696,14 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
                   fontSize: 13,
                   fontWeight: '600',
                 }}>
-                  ℹ️ Gelecek tarih seçtiniz
+                  ℹ️ {t('tasks.futureDateSelected')}
                 </Text>
                 <Text style={{
                   color: currentTheme.colors.muted,
                   fontSize: 12,
                   marginTop: 4,
                 }}>
-                  Bu görev tek seferlik olacak (sadece seçilen tarihte)
+                  {t('tasks.futureDateInfo')}
                 </Text>
               </View>
             )}
@@ -1710,9 +1712,9 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
             <View style={dynamicStyles.inputGroup}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={dynamicStyles.inputLabel}>Hatırlatıcı Ekle</Text>
+                  <Text style={dynamicStyles.inputLabel}>{t('tasks.addReminder')}</Text>
                   <Text style={{ fontSize: 12, color: currentTheme.colors.muted, marginTop: 4 }}>
-                    Görev için otomatik hatırlatıcı oluştur
+                    {t('tasks.addReminderDescription')}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -1818,11 +1820,11 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
             </View>
 
             <View style={dynamicStyles.inputGroup}>
-              <Text style={dynamicStyles.inputLabel}>Hatırlatıcı Tipi</Text>
+              <Text style={dynamicStyles.inputLabel}>{t('reminders.reminderType')}</Text>
               <View style={dynamicStyles.frequencyContainer}>
                 {[
-                  { key: 'daily', label: 'Günlük', emoji: '📅', description: 'Her gün aynı saatte' },
-                  { key: 'dateRange', label: 'Tarih Aralığı', emoji: '📆', description: 'İki tarih arasında her gün' },
+                  { key: 'daily', label: t('reminders.daily'), emoji: '📅', description: t('reminders.dailyDescription') },
+                  { key: 'dateRange', label: t('reminders.dateRange'), emoji: '📆', description: t('reminders.dateRangeDescription') },
                 ].map((type) => (
                   <TouchableOpacity
                     key={type.key}

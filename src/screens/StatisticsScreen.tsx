@@ -1994,7 +1994,7 @@ export default function StatisticsScreen({ navigation }: StatisticsScreenProps) 
                     shadowRadius: 4,
                     elevation: 3,
                   }}>
-                    <Text style={dynamicStyles.chartTitle}>📋 Mood Özeti</Text>
+                    <Text style={dynamicStyles.chartTitle}>📋 {t('statistics.moodSummary')}</Text>
                     <View style={{
                       marginTop: 20,
                     }}>

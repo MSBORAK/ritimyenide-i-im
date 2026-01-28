@@ -720,7 +720,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={currentTheme.colors.text} />
         </TouchableOpacity>
-        <Text style={dynamicStyles.headerTitle}>Görevler</Text>
+        <Text style={dynamicStyles.headerTitle}>{t('navigation.tasks')}</Text>
         <TouchableOpacity 
           style={dynamicStyles.addButton}
           onPress={() => {
@@ -740,7 +740,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
           onPress={() => setActiveTab('daily')}
         >
           <Text style={[dynamicStyles.tabText, activeTab === 'daily' && dynamicStyles.activeTabText]}>
-            📅 Günlük
+            📅 {t('tasks.daily')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -748,7 +748,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
           onPress={() => setActiveTab('weekly')}
         >
           <Text style={[dynamicStyles.tabText, activeTab === 'weekly' && dynamicStyles.activeTabText]}>
-            📆 Haftalık
+            📆 {t('tasks.weekly')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -756,7 +756,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
           onPress={() => setActiveTab('monthly')}
         >
           <Text style={[dynamicStyles.tabText, activeTab === 'monthly' && dynamicStyles.activeTabText]}>
-            🗓️ Aylık
+            🗓️ {t('tasks.monthly')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -764,7 +764,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
           onPress={() => setActiveTab('future')}
         >
           <Text style={[dynamicStyles.tabText, activeTab === 'future' && dynamicStyles.activeTabText]}>
-            🎯 Gelecek
+            🎯 {t('tasks.future')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -773,13 +773,13 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
       <View style={dynamicStyles.statsContainer}>
         <View style={dynamicStyles.statCard}>
           <Text style={dynamicStyles.statNumber}>{tabFilteredTasks.length}</Text>
-          <Text style={dynamicStyles.statLabel}>Toplam</Text>
+          <Text style={dynamicStyles.statLabel}>{t('tasks.total')}</Text>
         </View>
         <View style={dynamicStyles.statCard}>
           <Text style={dynamicStyles.statNumber}>
             {tabFilteredTasks.filter(t => t.isCompleted).length}
           </Text>
-          <Text style={dynamicStyles.statLabel}>Tamamlanan</Text>
+          <Text style={dynamicStyles.statLabel}>{t('tasks.completedLabel')}</Text>
         </View>
         <View style={dynamicStyles.statCard}>
           <Text style={dynamicStyles.statNumber}>
@@ -787,7 +787,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
               ? Math.round((tabFilteredTasks.filter(t => t.isCompleted).length / tabFilteredTasks.length) * 100)
               : 0}%
           </Text>
-          <Text style={dynamicStyles.statLabel}>Oran</Text>
+          <Text style={dynamicStyles.statLabel}>{t('tasks.rate')}</Text>
         </View>
       </View>
 
@@ -849,7 +849,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
                   </Text>
                   {task.estimatedTime && (
                     <Text style={[dynamicStyles.categoryText, { marginLeft: 8 }]}>
-                      • {task.estimatedTime} dk
+                      • {task.estimatedTime} {t('tasks.minutes')}
                     </Text>
                   )}
                 </View>
@@ -861,7 +861,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
                       { backgroundColor: getPriorityColor(task.priority) }
                     ]} />
                     <Text style={dynamicStyles.priorityText}>
-                      {priorityOptions.find(p => p.value === task.priority)?.label || 'Orta'}
+                      {priorityOptions.find(p => p.value === task.priority)?.label || t('common.medium')}
                     </Text>
                   </View>
                   
@@ -919,7 +919,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
             >
               {/* Title */}
               <View style={dynamicStyles.formGroup}>
-                <Text style={dynamicStyles.formLabel}>Başlık *</Text>
+                <Text style={dynamicStyles.formLabel}>{t('tasks.titleRequired')}</Text>
                 <TextInput
                   style={dynamicStyles.textInput}
                   value={formData.title}
@@ -936,7 +936,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
 
               {/* Description */}
               <View style={dynamicStyles.formGroup}>
-                <Text style={dynamicStyles.formLabel}>Açıklama</Text>
+                <Text style={dynamicStyles.formLabel}>{t('tasks.description')}</Text>
                 <TextInput
                   style={[dynamicStyles.textInput, { height: 80, textAlignVertical: 'top' }]}
                   value={formData.description}
@@ -956,7 +956,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
 
               {/* Emoji */}
               <View style={dynamicStyles.formGroup}>
-                <Text style={dynamicStyles.formLabel}>Emoji</Text>
+                <Text style={dynamicStyles.formLabel}>{t('tasks.emoji')}</Text>
                 <View style={dynamicStyles.emojiGrid}>
                   {emojiOptions.map((emoji) => (
                     <TouchableOpacity
@@ -975,7 +975,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
 
               {/* Category */}
               <View style={dynamicStyles.formGroup}>
-                <Text style={dynamicStyles.formLabel}>Kategori</Text>
+                <Text style={dynamicStyles.formLabel}>{t('tasks.category')}</Text>
                 <View style={dynamicStyles.optionGrid}>
                   {categories.map((category) => (
                     <TouchableOpacity
@@ -999,7 +999,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
 
               {/* Priority */}
               <View style={dynamicStyles.formGroup}>
-                <Text style={dynamicStyles.formLabel}>Öncelik</Text>
+                <Text style={dynamicStyles.formLabel}>{t('tasks.priority')}</Text>
                 <View style={dynamicStyles.optionGrid}>
                   {priorityOptions.map((option) => (
                     <TouchableOpacity
@@ -1023,7 +1023,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
 
               {/* Task Type */}
               <View style={dynamicStyles.formGroup}>
-                <Text style={dynamicStyles.formLabel}>Görev Tipi</Text>
+                <Text style={dynamicStyles.formLabel}>{t('tasks.taskType')}</Text>
                 <View style={dynamicStyles.optionGrid}>
                   {[
                     { value: 'daily', label: t('tasks.daily') || 'Günlük' },
@@ -1053,12 +1053,12 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
               {/* Due Date - For future tasks */}
               {formData.taskType === 'future' && (
                 <View style={dynamicStyles.formGroup}>
-                  <Text style={dynamicStyles.formLabel}>Bitiş Tarihi</Text>
+                  <Text style={dynamicStyles.formLabel}>{t('tasks.dueDate')}</Text>
                   <TextInput
                     style={dynamicStyles.textInput}
                     value={formData.selectedDate}
                     onChangeText={(text) => setFormData({ ...formData, selectedDate: text })}
-                    placeholder="YYYY-MM-DD (örn: 2024-12-25)"
+                    placeholder={t('tasks.dateFormatExample')}
                     placeholderTextColor={currentTheme.colors.muted}
                   />
                 </View>
@@ -1067,12 +1067,12 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
               {/* Due Time - For future tasks */}
               {formData.taskType === 'future' && (
                 <View style={dynamicStyles.formGroup}>
-                  <Text style={dynamicStyles.formLabel}>Bitiş Saati (opsiyonel)</Text>
+                  <Text style={dynamicStyles.formLabel}>{t('tasks.dueTimeOptional')}</Text>
                   <TextInput
                     style={dynamicStyles.textInput}
                     value={formData.selectedWeek}
                     onChangeText={(text) => setFormData({ ...formData, selectedWeek: text })}
-                    placeholder="HH:MM (örn: 14:30)"
+                    placeholder={t('tasks.timeFormatExample')}
                     placeholderTextColor={currentTheme.colors.muted}
                   />
                 </View>
@@ -1080,9 +1080,9 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
 
               {/* Estimated Time */}
               <View style={dynamicStyles.formGroup}>
-                <Text style={dynamicStyles.formLabel}>Tahmini Süre (dakika)</Text>
+                <Text style={dynamicStyles.formLabel}>{t('tasks.estimatedTimeMinutes')}</Text>
                 <Text style={[dynamicStyles.formLabel, { fontSize: 12, marginTop: -4, marginBottom: 4, opacity: 0.7 }]}>
-                  Bu görevi tamamlamak için ne kadar süre gerekiyor?
+                  {t('tasks.estimatedTimeQuestion')}
                 </Text>
                 <TextInput
                   style={dynamicStyles.textInput}
@@ -1101,7 +1101,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
                 style={dynamicStyles.cancelButton}
                 onPress={() => setShowAddModal(false)}
               >
-                <Text style={dynamicStyles.cancelButtonText}>İptal</Text>
+                <Text style={dynamicStyles.cancelButtonText}>{t('common.cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={dynamicStyles.saveButton}

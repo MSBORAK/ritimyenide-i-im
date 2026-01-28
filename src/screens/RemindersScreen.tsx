@@ -33,7 +33,7 @@ function RemindersScreen({ navigation }: RemindersScreenProps) {
   const { user } = useAuth();
   const { currentTheme } = useTheme();
   const { t, currentLanguage } = useLanguage();
-  const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const { 
     reminders, 
     loading, 

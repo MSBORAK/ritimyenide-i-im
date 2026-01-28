@@ -125,8 +125,8 @@ export const useAchievements = (userId?: string) => {
     // Streak Başarıları
     {
       id: 'first_streak_3',
-      title: currentLanguage === 'en' ? 'Beginning' : 'Başlangıç',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 3 consecutive days!' : '3 gün üst üste günlük yazdın!',
+      title: currentLanguage === 'en' ? 'Beginning' : currentLanguage === 'es' ? 'Comienzo' : 'Başlangıç',
+      description: currentLanguage === 'en' ? 'You wrote a diary for 3 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 3 días consecutivos!' : '3 gün üst üste günlük yazdın!',
       icon: '🔥',
       category: 'streak',
       requirement: { type: 'streak', value: 3 },
@@ -134,8 +134,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'streak_7',
-      title: currentLanguage === 'en' ? 'Weekly Master' : 'Haftalık Usta',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 7 consecutive days!' : '7 gün üst üste günlük yazdın!',
+      title: currentLanguage === 'en' ? 'Weekly Master' : currentLanguage === 'es' ? 'Maestro Semanal' : 'Haftalık Usta',
+      description: currentLanguage === 'en' ? 'You wrote a diary for 7 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 7 días consecutivos!' : '7 gün üst üste günlük yazdın!',
       icon: '⭐',
       category: 'streak',
       requirement: { type: 'streak', value: 7 },
@@ -143,8 +143,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'streak_14',
-      title: currentLanguage === 'en' ? 'Two-Week Hero' : 'İki Hafta Kahramanı',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 14 consecutive days!' : '14 gün üst üste günlük yazdın!',
+      title: currentLanguage === 'en' ? 'Two-Week Hero' : currentLanguage === 'es' ? 'Héroe de Dos Semanas' : 'İki Hafta Kahramanı',
+      description: currentLanguage === 'en' ? 'You wrote a diary for 14 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 14 días consecutivos!' : '14 gün üst üste günlük yazdın!',
       icon: '🏆',
       category: 'streak',
       requirement: { type: 'streak', value: 14 },
@@ -152,8 +152,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'streak_30',
-      title: currentLanguage === 'en' ? 'Monthly Legend' : 'Aylık Efsane',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 30 consecutive days!' : '30 gün üst üste günlük yazdın!',
+      title: currentLanguage === 'en' ? 'Monthly Legend' : currentLanguage === 'es' ? 'Leyenda Mensual' : 'Aylık Efsane',
+      description: currentLanguage === 'en' ? 'You wrote a diary for 30 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 30 días consecutivos!' : '30 gün üst üste günlük yazdın!',
       icon: '👑',
       category: 'streak',
       requirement: { type: 'streak', value: 30 },
@@ -161,8 +161,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'streak_100',
-      title: currentLanguage === 'en' ? 'Hundred Day Legend' : 'Yüz Gün Efsanesi',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 100 consecutive days!' : '100 gün üst üste günlük yazdın!',
+      title: currentLanguage === 'en' ? 'Hundred Day Legend' : currentLanguage === 'es' ? 'Leyenda de Cien Días' : 'Yüz Gün Efsanesi',
+      description: currentLanguage === 'en' ? 'You wrote a diary for 100 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 100 días consecutivos!' : '100 gün üst üste günlük yazdın!',
       icon: '💎',
       category: 'streak',
       requirement: { type: 'streak', value: 100 },
@@ -172,8 +172,8 @@ export const useAchievements = (userId?: string) => {
     // Yazma Başarıları
     {
       id: 'first_entry',
-      title: currentLanguage === 'en' ? 'First Step' : 'İlk Adım',
-      description: currentLanguage === 'en' ? 'You wrote your first diary entry!' : 'İlk günlük yazını yazdın!',
+      title: currentLanguage === 'en' ? 'First Step' : currentLanguage === 'es' ? 'Primer Paso' : 'İlk Adım',
+      description: currentLanguage === 'en' ? 'You wrote your first diary entry!' : currentLanguage === 'es' ? '¡Escribiste tu primera entrada de diario!' : 'İlk günlük yazını yazdın!',
       icon: '📝',
       category: 'writing',
       requirement: { type: 'total', value: 1 },
@@ -181,8 +181,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'writer_10',
-      title: currentLanguage === 'en' ? 'Writer' : 'Yazıcı',
-      description: currentLanguage === 'en' ? 'You wrote 10 diary entries!' : '10 günlük yazısı yazdın!',
+      title: currentLanguage === 'en' ? 'Writer' : currentLanguage === 'es' ? 'Escritor' : 'Yazıcı',
+      description: currentLanguage === 'en' ? 'You wrote 10 diary entries!' : currentLanguage === 'es' ? '¡Escribiste 10 entradas de diario!' : '10 günlük yazısı yazdın!',
       icon: '✍️',
       category: 'writing',
       requirement: { type: 'total', value: 10 },
@@ -190,8 +190,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'diarist_50',
-      title: currentLanguage === 'en' ? 'Diary Keeper' : 'Günlük Tutucu',
-      description: currentLanguage === 'en' ? 'You wrote 50 diary entries!' : '50 günlük yazısı yazdın!',
+      title: currentLanguage === 'en' ? 'Diary Keeper' : currentLanguage === 'es' ? 'Guardian del Diario' : 'Günlük Tutucu',
+      description: currentLanguage === 'en' ? 'You wrote 50 diary entries!' : currentLanguage === 'es' ? '¡Escribiste 50 entradas de diario!' : '50 günlük yazısı yazdın!',
       icon: '📖',
       category: 'writing',
       requirement: { type: 'total', value: 50 },
@@ -199,8 +199,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'master_writer_100',
-      title: currentLanguage === 'en' ? 'Author' : 'Yazar',
-      description: currentLanguage === 'en' ? 'You wrote 100 diary entries!' : '100 günlük yazısı yazdın!',
+      title: currentLanguage === 'en' ? 'Author' : currentLanguage === 'es' ? 'Autor' : 'Yazar',
+      description: currentLanguage === 'en' ? 'You wrote 100 diary entries!' : currentLanguage === 'es' ? '¡Escribiste 100 entradas de diario!' : '100 günlük yazısı yazdın!',
       icon: '📚',
       category: 'writing',
       requirement: { type: 'total', value: 100 },
@@ -210,8 +210,8 @@ export const useAchievements = (userId?: string) => {
     // Görev Başarıları
     {
       id: 'first_task',
-      title: currentLanguage === 'en' ? 'Task Master' : 'Görevci',
-      description: currentLanguage === 'en' ? 'You completed your first task!' : 'İlk görevini tamamladın!',
+      title: currentLanguage === 'en' ? 'Task Master' : currentLanguage === 'es' ? 'Maestro de Tareas' : 'Görevci',
+      description: currentLanguage === 'en' ? 'You completed your first task!' : currentLanguage === 'es' ? '¡Completaste tu primera tarea!' : 'İlk görevini tamamladın!',
       icon: '✅',
       category: 'goals',
       requirement: { type: 'total', value: 1 },
@@ -219,8 +219,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'productive_10',
-      title: currentLanguage === 'en' ? 'Productive' : 'Üretken',
-      description: currentLanguage === 'en' ? 'You completed 10 tasks!' : '10 görev tamamladın!',
+      title: currentLanguage === 'en' ? 'Productive' : currentLanguage === 'es' ? 'Productivo' : 'Üretken',
+      description: currentLanguage === 'en' ? 'You completed 10 tasks!' : currentLanguage === 'es' ? '¡Completaste 10 tareas!' : '10 görev tamamladın!',
       icon: '🎯',
       category: 'goals',
       requirement: { type: 'total', value: 10 },
@@ -228,8 +228,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'achiever_50',
-      title: currentLanguage === 'en' ? 'Successful' : 'Başarılı',
-      description: currentLanguage === 'en' ? 'You completed 50 tasks!' : '50 görev tamamladın!',
+      title: currentLanguage === 'en' ? 'Successful' : currentLanguage === 'es' ? 'Exitoso' : 'Başarılı',
+      description: currentLanguage === 'en' ? 'You completed 50 tasks!' : currentLanguage === 'es' ? '¡Completaste 50 tareas!' : '50 görev tamamladın!',
       icon: '🏅',
       category: 'goals',
       requirement: { type: 'total', value: 50 },
@@ -239,8 +239,8 @@ export const useAchievements = (userId?: string) => {
     // Sağlık Başarıları
     {
       id: 'health_tracker_7',
-      title: currentLanguage === 'en' ? 'Healthy' : 'Sağlıklı',
-      description: currentLanguage === 'en' ? 'You tracked health for 7 consecutive days!' : '7 gün üst üste sağlık takibi yaptın!',
+      title: currentLanguage === 'en' ? 'Healthy' : currentLanguage === 'es' ? 'Saludable' : 'Sağlıklı',
+      description: currentLanguage === 'en' ? 'You tracked health for 7 consecutive days!' : currentLanguage === 'es' ? '¡Rastreaste tu salud durante 7 días consecutivos!' : '7 gün üst üste sağlık takibi yaptın!',
       icon: '💪',
       category: 'mood',
       requirement: { type: 'consecutive', value: 7 },
@@ -248,8 +248,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'wellness_master_30',
-      title: currentLanguage === 'en' ? 'Wellness Master' : 'Wellness Ustası',
-      description: currentLanguage === 'en' ? 'You tracked health for 30 consecutive days!' : '30 gün üst üste sağlık takibi yaptın!',
+      title: currentLanguage === 'en' ? 'Wellness Master' : currentLanguage === 'es' ? 'Maestro del Bienestar' : 'Wellness Ustası',
+      description: currentLanguage === 'en' ? 'You tracked health for 30 consecutive days!' : currentLanguage === 'es' ? '¡Rastreaste tu salud durante 30 días consecutivos!' : '30 gün üst üste sağlık takibi yaptın!',
       icon: '🌱',
       category: 'mood',
       requirement: { type: 'consecutive', value: 30 },
@@ -259,8 +259,8 @@ export const useAchievements = (userId?: string) => {
     // Hatırlatıcı Başarıları
     {
       id: 'reminder_master',
-      title: currentLanguage === 'en' ? 'Reminder Master' : 'Hatırlatıcı Ustası',
-      description: currentLanguage === 'en' ? 'You created 10 reminders!' : '10 hatırlatıcı oluşturdun!',
+      title: currentLanguage === 'en' ? 'Reminder Master' : currentLanguage === 'es' ? 'Maestro de Recordatorios' : 'Hatırlatıcı Ustası',
+      description: currentLanguage === 'en' ? 'You created 10 reminders!' : currentLanguage === 'es' ? '¡Creaste 10 recordatorios!' : '10 hatırlatıcı oluşturdun!',
       icon: '🔔',
       category: 'goals',
       requirement: { type: 'total', value: 10 },
@@ -270,8 +270,8 @@ export const useAchievements = (userId?: string) => {
     // Alışkanlık Başarıları
     {
       id: 'habit_starter',
-      title: currentLanguage === 'en' ? 'Habit Beginner' : 'Alışkanlık Başlangıcı',
-      description: currentLanguage === 'en' ? 'You completed your first habit!' : 'İlk alışkanlığını tamamladın!',
+      title: currentLanguage === 'en' ? 'Habit Beginner' : currentLanguage === 'es' ? 'Principiante en Hábitos' : 'Alışkanlık Başlangıcı',
+      description: currentLanguage === 'en' ? 'You completed your first habit!' : currentLanguage === 'es' ? '¡Completaste tu primer hábito!' : 'İlk alışkanlığını tamamladın!',
       icon: '🌟',
       category: 'goals',
       requirement: { type: 'total', value: 1 },
@@ -279,8 +279,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'habit_streak_7',
-      title: currentLanguage === 'en' ? 'Weekly Habit' : 'Haftalık Alışkanlık',
-      description: currentLanguage === 'en' ? 'You completed a habit for 7 consecutive days!' : 'Bir alışkanlığı 7 gün üst üste tamamladın!',
+      title: currentLanguage === 'en' ? 'Weekly Habit' : currentLanguage === 'es' ? 'Hábito Semanal' : 'Haftalık Alışkanlık',
+      description: currentLanguage === 'en' ? 'You completed a habit for 7 consecutive days!' : currentLanguage === 'es' ? '¡Completaste un hábito durante 7 días consecutivos!' : 'Bir alışkanlığı 7 gün üst üste tamamladın!',
       icon: '🔥',
       category: 'streak',
       requirement: { type: 'streak', value: 7 },
@@ -288,8 +288,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'habit_streak_30',
-      title: currentLanguage === 'en' ? 'Monthly Habit Master' : 'Aylık Alışkanlık Ustası',
-      description: currentLanguage === 'en' ? 'You completed a habit for 30 consecutive days!' : 'Bir alışkanlığı 30 gün üst üste tamamladın!',
+      title: currentLanguage === 'en' ? 'Monthly Habit Master' : currentLanguage === 'es' ? 'Maestro de Hábitos Mensual' : 'Aylık Alışkanlık Ustası',
+      description: currentLanguage === 'en' ? 'You completed a habit for 30 consecutive days!' : currentLanguage === 'es' ? '¡Completaste un hábito durante 30 días consecutivos!' : 'Bir alışkanlığı 30 gün üst üste tamamladın!',
       icon: '👑',
       category: 'streak',
       requirement: { type: 'streak', value: 30 },
@@ -297,8 +297,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'habit_master_100',
-      title: currentLanguage === 'en' ? 'Habit Legend' : 'Alışkanlık Efsanesi',
-      description: currentLanguage === 'en' ? 'You completed 100 habits!' : '100 alışkanlık tamamladın!',
+      title: currentLanguage === 'en' ? 'Habit Legend' : currentLanguage === 'es' ? 'Leyenda de Hábitos' : 'Alışkanlık Efsanesi',
+      description: currentLanguage === 'en' ? 'You completed 100 habits!' : currentLanguage === 'es' ? '¡Completaste 100 hábitos!' : '100 alışkanlık tamamladın!',
       icon: '🏆',
       category: 'goals',
       requirement: { type: 'total', value: 100 },
@@ -306,8 +306,8 @@ export const useAchievements = (userId?: string) => {
     },
     {
       id: 'habit_perfect_week',
-      title: currentLanguage === 'en' ? 'Perfect Week' : 'Mükemmel Hafta',
-      description: currentLanguage === 'en' ? 'You completed all your habits for a week!' : 'Bir hafta boyunca tüm alışkanlıklarını tamamladın!',
+      title: currentLanguage === 'en' ? 'Perfect Week' : currentLanguage === 'es' ? 'Semana Perfecta' : 'Mükemmel Hafta',
+      description: currentLanguage === 'en' ? 'You completed all your habits for a week!' : currentLanguage === 'es' ? '¡Completaste todos tus hábitos durante una semana!' : 'Bir hafta boyunca tüm alışkanlıklarını tamamladın!',
       icon: '⭐',
       category: 'goals',
       requirement: { type: 'milestone', value: 7 },
@@ -317,8 +317,8 @@ export const useAchievements = (userId?: string) => {
     // Özel Başarılar
     {
       id: 'app_lover_30',
-      title: currentLanguage === 'en' ? 'App Lover' : 'Uygulama Sevgilisi',
-      description: currentLanguage === 'en' ? 'You used the app for 30 days!' : '30 gün uygulamayı kullandın!',
+      title: currentLanguage === 'en' ? 'App Lover' : currentLanguage === 'es' ? 'Amante de la App' : 'Uygulama Sevgilisi',
+      description: currentLanguage === 'en' ? 'You used the app for 30 days!' : currentLanguage === 'es' ? '¡Usaste la aplicación durante 30 días!' : '30 gün uygulamayı kullandın!',
       icon: '💖',
       category: 'streak',
       requirement: { type: 'consecutive', value: 30 },

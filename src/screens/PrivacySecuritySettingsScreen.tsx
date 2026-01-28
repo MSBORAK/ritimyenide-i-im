@@ -353,7 +353,7 @@ export default function PrivacySecuritySettingsScreen({ navigation }: PrivacySec
               onPress={showTermsOfService}
               activeOpacity={0.8}
             >
-              <Text style={dynamicStyles.actionButtonText}>📋 Koşullar</Text>
+              <Text style={dynamicStyles.actionButtonText}>{t('settings.view')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -370,7 +370,7 @@ export default function PrivacySecuritySettingsScreen({ navigation }: PrivacySec
               <Text style={dynamicStyles.settingTitle}>{t('settings.security')}</Text>
             </View>
             <Text style={dynamicStyles.settingDescription}>
-              Tüm verileriniz end-to-end şifreleme ile korunuyor.
+              {t('settings.dataEncryptedStored')}
             </Text>
             <View style={dynamicStyles.securityBadge}>
               <Text style={dynamicStyles.securityBadgeText}>✅</Text>

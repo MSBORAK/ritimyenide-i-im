@@ -25,6 +25,12 @@ export const supportedLanguages: Language[] = [
     name: 'English',
     nativeName: 'English',
     flag: '🇺🇸'
+  },
+  {
+    code: 'es',
+    name: 'Spanish',
+    nativeName: 'Español',
+    flag: '🇪🇸'
   }
 ];
 
@@ -47,6 +53,12 @@ export const getDeviceLanguage = (): string => {
       if (languageCode && languageCode.startsWith('en')) {
         console.log(`✅ Device language detected: ${languageCode} -> en`);
         return 'en';
+      }
+      
+      // İspanyolca'ya yakın diller için (es-ES, es-MX vs.) İspanyolca döndür
+      if (languageCode && languageCode.startsWith('es')) {
+        console.log(`✅ Device language detected: ${languageCode} -> es`);
+        return 'es';
       }
     }
     
@@ -77,8 +89,10 @@ const loadTranslations = async (language: string): Promise<any> => {
       translations = require('../locales/tr.json');
     } else if (language === 'en') {
       translations = require('../locales/en.json');
+    } else if (language === 'es') {
+      translations = require('../locales/es.json');
     } else {
-      translations = require('../locales/tr.json'); // fallback to Turkish
+      translations = require('../locales/en.json'); // fallback to English
     }
 
     translationsCache[language] = translations;
@@ -160,7 +174,8 @@ export const preloadTranslations = async (): Promise<void> => {
   try {
     await Promise.all([
       loadTranslations('tr'),
-      loadTranslations('en')
+      loadTranslations('en'),
+      loadTranslations('es')
     ]);
   } catch (error) {
     console.error('Error preloading translations:', error);

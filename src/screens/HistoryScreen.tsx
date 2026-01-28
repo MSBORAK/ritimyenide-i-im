@@ -27,7 +27,7 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
   const { user } = useAuth();
   const { currentTheme } = useTheme();
   const { t, currentLanguage } = useLanguage();
-  const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const { entries, loading, getEntriesByTag, getEntriesByMood, refetch } = useDiary(user?.uid);
   
   // Ekran focus olduğunda entries'i yenile

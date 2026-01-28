@@ -34,7 +34,7 @@ const moodOptions = [
 export default function ArchiveScreen({ navigation }: ArchiveScreenProps) {
   const { currentTheme } = useTheme();
   const { t, currentLanguage } = useLanguage();
-  const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+  const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const { user } = useAuth();
   const { entries } = useDiary(user?.uid);
   

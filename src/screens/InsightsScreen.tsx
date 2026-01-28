@@ -30,7 +30,7 @@ export default function InsightsScreen({ navigation }: InsightsScreenProps) {
 
   // İçgörüleri hesapla
   useEffect(() => {
-    const locale = currentLanguage === 'tr' ? 'tr-TR' : 'en-US';
+    const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
     if (entries.length > 0) {
       const allInsights = getAllInsights(entries, t, locale);
       setInsights(allInsights);
@@ -159,13 +159,13 @@ export default function InsightsScreen({ navigation }: InsightsScreenProps) {
       <SafeAreaView style={dynamicStyles.container}>
         <View style={dynamicStyles.header}>
           <Text style={dynamicStyles.title}>💡 {t('dashboard.yourPersonalInsights')}</Text>
-          <Text style={dynamicStyles.subtitle}>{t('insights.noInsightsYet') || 'Henüz içgörü yok'}</Text>
+          <Text style={dynamicStyles.subtitle}>{t('insights.noInsightsYet')}</Text>
         </View>
         <View style={dynamicStyles.emptyState}>
           <Text style={dynamicStyles.emptyIcon}>📊</Text>
-          <Text style={dynamicStyles.emptyTitle}>{t('insights.writeFirstDiary') || 'İlk Günlüğünü Yaz'}</Text>
+          <Text style={dynamicStyles.emptyTitle}>{t('insights.writeFirstDiary')}</Text>
           <Text style={dynamicStyles.emptyDescription}>
-            {t('insights.writeFirstDiaryDesc') || 'Daha fazla günlük yazdıkça, kişiselleştirilmiş içgörüler görmeye başlayacaksın!'}
+            {t('insights.writeFirstDiaryDesc')}
           </Text>
         </View>
       </SafeAreaView>
@@ -177,7 +177,7 @@ export default function InsightsScreen({ navigation }: InsightsScreenProps) {
       <View style={dynamicStyles.header}>
         <Text style={dynamicStyles.title}>💡 {t('dashboard.yourPersonalInsights')}</Text>
         <Text style={dynamicStyles.subtitle}>
-          {t('insights.discoverYourself') || `${insights.length} ${t('insights.insights') || 'içgörü'} keşfet`}
+          {t('insights.discoverYourself')}
         </Text>
       </View>
       <Animated.View style={{ flex: 1, opacity: fadeAnim }}>

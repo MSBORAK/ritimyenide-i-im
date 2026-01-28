@@ -203,7 +203,7 @@ const SettingsScreen = React.memo(function SettingsScreen({ navigation }: Settin
         {
           id: 'language',
           title: t('settings.languageSelection'),
-          subtitle: currentLanguage === 'tr' ? '🇹🇷 Türkçe' : '🇬🇧 English',
+          subtitle: currentLanguage === 'tr' ? '🇹🇷 Türkçe' : currentLanguage === 'es' ? '🇪🇸 Español' : '🇬🇧 English',
           icon: 'language-outline',
           screen: 'LanguageSelection',
           color: '#3b82f6',

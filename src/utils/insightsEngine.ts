@@ -462,12 +462,14 @@ export const analyzeAchievements = (entries: DiaryEntry[], t: any, _locale: stri
   }, 0);
 
   if (totalWords > 10000) {
+    const locale = _locale || 'en-US';
+    const formattedCount = totalWords.toLocaleString(locale);
     insights.push({
       type: 'achievement',
       title: t('insights.wordMaster'),
       description: t('insights.wordMasterDesc')
-        ? t('insights.wordMasterDesc').replace('{count}', totalWords.toLocaleString('en-US'))
-        : `${totalWords.toLocaleString('en-US')} words milestone!`,
+        ? t('insights.wordMasterDesc').replace('{count}', formattedCount)
+        : `${formattedCount} words milestone!`,
       icon: '📚',
       color: '#8b5cf6',
       priority: 'medium',
@@ -527,8 +529,8 @@ export const getAllInsights = (entries: DiaryEntry[], t: any, locale: string): I
     if (filteredInsights.length === 0) {
       filteredInsights.push({
         type: 'suggestion',
-        title: t('insights.takeCare') || 'Kendine İyi Bak',
-        description: t('insights.takeCareDesc') || 'Zor günler geçer. Kendine karşı nazik ol ve küçük adımlarla ilerle.',
+        title: t('insights.takeCare') || t('insights.takeCare') || 'Take Care',
+        description: t('insights.takeCareDesc') || 'Take care of yourself.',
         icon: '💙',
         color: '#3b82f6',
         priority: 'high'

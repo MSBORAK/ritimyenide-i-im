@@ -127,7 +127,7 @@ export const isWeekendLocal = (timezone?: string): boolean => {
 /**
  * Günün saatine göre selamlama mesajı (çok dilli)
  */
-export const getGreetingMessage = (timezone?: string, language: 'tr' | 'en' = 'tr'): string => {
+export const getGreetingMessage = (timezone?: string, language: 'tr' | 'en' | 'es' = 'tr'): string => {
   const now = new Date();
   const userTimezone = timezone || getUserTimezone();
   
@@ -159,6 +159,16 @@ export const getGreetingMessage = (timezone?: string, language: 'tr' | 'en' = 't
       return 'İyi akşamlar, {{nickname}}! 🌅';
     } else {
       return 'İyi geceler, {{nickname}}! 🌙';
+    }
+  } else if (language === 'es') {
+    if (hourNum >= 5 && hourNum < 12) {
+      return '¡Buenos días, {{nickname}}! ☀️';
+    } else if (hourNum >= 12 && hourNum < 17) {
+      return '¡Buenas tardes, {{nickname}}! 🌤️';
+    } else if (hourNum >= 17 && hourNum < 21) {
+      return '¡Buenas tardes, {{nickname}}! 🌅';
+    } else {
+      return '¡Buenas noches, {{nickname}}! 🌙';
     }
   } else {
     if (hourNum >= 5 && hourNum < 12) {
