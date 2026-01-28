@@ -30,6 +30,8 @@ import { useAppTour } from '../hooks/useAppTour';
 import AppTour from '../components/AppTour';
 import { getButtonTextColor } from '../utils/colorUtils';
 import TimePicker from '../components/TimePicker';
+import { CustomAlert } from '../components/CustomAlert';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -217,6 +219,8 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
   // Modal states
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
   const [showAddReminderModal, setShowAddReminderModal] = useState(false);
+  const [showReminderSuccessModal, setShowReminderSuccessModal] = useState(false);
+  const [reminderSuccessData, setReminderSuccessData] = useState<{ title: string; time: string; repeatText: string } | null>(null);
   
   // Task form states
   const [taskTitle, setTaskTitle] = useState('');
@@ -595,10 +599,10 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
             // İzin varsa bildirimi planla
             const { scheduleReminderNotification, sendLocalNotification } = await import('../services/notificationService');
             
-            // Bildirimi planla
+            // Bildirimi planla - emoji'yi başlığa ekleme, notificationService'te ekleniyor
             const notificationId = await scheduleReminderNotification(
               newReminder.id,
-              newReminder.emoji + ' ' + newReminder.title,
+              newReminder.title, // Emoji ekleme, notificationService'te ekleniyor
               newReminder.description || 'Hatırlatıcı zamanı!',
               newReminder.time,
               newReminder.repeatType,
@@ -627,30 +631,38 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
               );
             }
             
-            // Başarı mesajı göster - bildirim planlandı
-            const timeDisplay = newReminder.time || '09:00';
-            const repeatText = newReminder.repeatType === 'daily' 
-              ? (currentLanguage === 'tr' ? 'her gün' : 'daily')
-              : newReminder.repeatType === 'weekly'
-              ? (currentLanguage === 'tr' ? 'haftalık' : 'weekly')
-              : newReminder.repeatType === 'once'
-              ? (currentLanguage === 'tr' ? 'bir kez' : 'once')
-              : newReminder.repeatType;
+            // İlk hatırlatıcı kontrolü - sadece ilk kez göster
+            const hasSeenReminderSuccess = await AsyncStorage.getItem('hasSeenReminderSuccess');
             
-            const successMessage = currentLanguage === 'tr'
-              ? `🔔 Hatırlatıcı eklendi!\n\n${newReminder.title}\n⏰ ${timeDisplay} - ${repeatText}\n\n📱 Bildirim nerede görünür?\n• Kilit ekranında\n• Bildirim merkezinde (yukarıdan aşağı kaydır)\n• Uygulama açıkken banner olarak\n\nBildirim bu saatte gelecek!`
-              : `🔔 Reminder added!\n\n${newReminder.title}\n⏰ ${timeDisplay} - ${repeatText}\n\n📱 Where will the notification appear?\n• On lock screen\n• In notification center (swipe down from top)\n• As a banner when app is open\n\nYou'll receive a notification at this time!`;
+            if (!hasSeenReminderSuccess) {
+              // İlk hatırlatıcı - başarı modalını göster
+              const timeDisplay = newReminder.time || '09:00';
+              const repeatText = newReminder.repeatType === 'daily' 
+                ? (currentLanguage === 'tr' ? 'her gün' : 'daily')
+                : newReminder.repeatType === 'weekly'
+                ? (currentLanguage === 'tr' ? 'haftalık' : 'weekly')
+                : newReminder.repeatType === 'once'
+                ? (currentLanguage === 'tr' ? 'bir kez' : 'once')
+                : newReminder.repeatType;
+              
+              setReminderSuccessData({
+                title: newReminder.title,
+                time: timeDisplay,
+                repeatText: repeatText,
+              });
+              
+              // Bir daha gösterme - modal açılmadan önce kaydet
+              await AsyncStorage.setItem('hasSeenReminderSuccess', 'true');
+              
+              // Kısa bir gecikme ile modal'ı göster (render için)
+              setTimeout(() => {
+                setShowReminderSuccessModal(true);
+              }, 100);
+            }
             
             // Toast veya alert göster
             await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             await soundService.playSuccess();
-            
-            // Başarı mesajı göster
-            Alert.alert(
-              currentLanguage === 'tr' ? '✅ Başarılı' : '✅ Success',
-              successMessage,
-              [{ text: currentLanguage === 'tr' ? 'Tamam' : 'OK' }]
-            );
           }
         } catch (notifError: any) {
           console.error('❌ Error scheduling reminder notification:', notifError);
@@ -793,16 +805,19 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     header: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
+      justifyContent: 'center',
       paddingHorizontal: 20,
       paddingTop: 60,
       paddingBottom: 20,
+      position: 'relative',
     },
     headerTitle: {
       fontSize: 28,
       fontWeight: '700',
       color: currentTheme.colors.text,
       fontFamily: 'Poppins_700Bold',
+      textAlign: 'center',
+      flex: 1,
     },
     scrollContent: {
       paddingBottom: 100,
@@ -1022,23 +1037,29 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     // Empty States
     emptyState: {
       alignItems: 'center',
+      justifyContent: 'center',
       padding: 40,
+      width: '100%',
     },
     emptyIcon: {
       fontSize: 48,
       marginBottom: 16,
+      textAlign: 'center',
     },
     emptyTitle: {
       fontSize: 18,
       fontWeight: '600',
       color: currentTheme.colors.text,
       marginBottom: 8,
+      textAlign: 'center',
+      width: '100%',
       fontFamily: 'Poppins_600SemiBold',
     },
     emptyMessage: {
       fontSize: 14,
       color: currentTheme.colors.muted,
       textAlign: 'center',
+      width: '100%',
       fontFamily: 'Poppins_400Regular',
     },
 
@@ -1266,11 +1287,9 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     <SafeAreaView style={dynamicStyles.container}>
       {/* Header */}
       <View style={dynamicStyles.header}>
-        <View style={{ width: 24 }} />
         <Text style={dynamicStyles.headerTitle}>
           {t('tasks.tasksAndReminders')}
         </Text>
-        <View style={{ width: 24 }} />
       </View>
 
       <ScrollView 
@@ -1493,9 +1512,9 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
           </View>
 
           {showReminders && (
-            <Animated.View>
+            <Animated.View style={{ width: '100%' }}>
               {upcomingReminders.length === 0 ? (
-                <View style={dynamicStyles.emptyState}>
+                <View style={[dynamicStyles.emptyState, { width: '100%', paddingHorizontal: 20 }]}>
                   <Text style={dynamicStyles.emptyIcon}>🔔</Text>
                   <Text style={dynamicStyles.emptyTitle}>{t('reminders.noReminders')}</Text>
                   <Text style={dynamicStyles.emptyMessage}>{t('reminders.addFirstReminder')}</Text>
@@ -1942,6 +1961,30 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
           onNext={tour.handleNext}
           onSkip={tour.handleSkip}
           onComplete={tour.handleComplete}
+        />
+      )}
+
+      {/* Reminder Success Modal - Sadece ilk hatırlatıcı eklendiğinde */}
+      {reminderSuccessData && (
+        <CustomAlert
+          visible={showReminderSuccessModal}
+          title={currentLanguage === 'tr' ? '✅ Başarılı' : '✅ Success'}
+          message={currentLanguage === 'tr'
+            ? `🔔 Hatırlatıcı eklendi!\n\n${reminderSuccessData.title}\n⏰ ${reminderSuccessData.time} - ${reminderSuccessData.repeatText}\n\n📱 Bildirim nerede görünür?\n• Kilit ekranında\n• Bildirim merkezinde (yukarıdan aşağı kaydır)\n• Uygulama açıkken banner olarak\n\nBildirim bu saatte gelecek!`
+            : `🔔 Reminder added!\n\n${reminderSuccessData.title}\n⏰ ${reminderSuccessData.time} - ${reminderSuccessData.repeatText}\n\n📱 Where will the notification appear?\n• On lock screen\n• In notification center (swipe down from top)\n• As a banner when app is open\n\nYou'll receive a notification at this time!`}
+          type="success"
+          primaryButton={{
+            text: currentLanguage === 'tr' ? 'Tamam' : 'OK',
+            onPress: () => {
+              setShowReminderSuccessModal(false);
+              setReminderSuccessData(null);
+            },
+            style: 'primary',
+          }}
+          onClose={() => {
+            setShowReminderSuccessModal(false);
+            setReminderSuccessData(null);
+          }}
         />
       )}
     </SafeAreaView>

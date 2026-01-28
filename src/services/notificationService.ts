@@ -1319,8 +1319,12 @@ export const scheduleReminderNotification = async (
     } : {};
     
     // iOS için bildirim içeriği - kilit ekranında görünmesi için
+    // Başlığın başına ve sonuna emoji ekle (biri sağda biri solda)
+    const cleanTitle = title.trim().replace(/^🔔\s*/, '').replace(/\s*🔔$/, ''); // Varsa emojileri temizle
+    const notificationTitle = `🔔 ${cleanTitle} 🔔`; // Başta ve sonda emoji
+    
     const notificationContent: any = {
-      title: `🔔 ${title}`, // Alarm emoji ekle
+      title: notificationTitle,
       body: enhancedBody,
       sound: selectedSound, // Ses mutlaka olmalı
       data: { type: 'reminder', reminderId, category, time: timeDisplay },
