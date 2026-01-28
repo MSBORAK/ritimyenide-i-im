@@ -1866,7 +1866,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
             {reminderType === 'dateRange' && (
               <>
                 <View style={dynamicStyles.inputGroup}>
-                  <Text style={dynamicStyles.inputLabel}>Başlangıç Tarihi</Text>
+                  <Text style={dynamicStyles.inputLabel}>{t('reminders.startDate')}</Text>
                   <TextInput
                     style={dynamicStyles.textInput}
                     value={reminderStartDate}
@@ -1877,7 +1877,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
                 </View>
 
                 <View style={dynamicStyles.inputGroup}>
-                  <Text style={dynamicStyles.inputLabel}>Bitiş Tarihi</Text>
+                  <Text style={dynamicStyles.inputLabel}>{t('reminders.endDate')}</Text>
                   <TextInput
                     style={dynamicStyles.textInput}
                     value={reminderEndDate}

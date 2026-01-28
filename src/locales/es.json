@@ -442,6 +442,8 @@
     "dailyDescription": "Todos los días a la misma hora",
     "dateRange": "Rango de Fechas",
     "dateRangeDescription": "Todos los días entre dos fechas",
+    "startDate": "Fecha de Inicio",
+    "endDate": "Fecha de Fin",
     "category": "Category",
     "priority": "Priority",
     "repeat": "Repeat",

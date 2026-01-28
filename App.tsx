@@ -212,9 +212,17 @@ import InsightsScreen from './src/screens/InsightsScreen';
 import AuthScreen from './src/screens/AuthScreen';
 import PasswordResetScreen from './src/screens/PasswordResetScreen';
 import AuthCallbackScreen from './src/screens/AuthCallbackScreen';
+import { withSwipeableTab } from './src/components/SwipeableTabScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
+
+// Swipe gesture ile tab geçişi için wrapped components
+const SwipeableDashboardScreen = withSwipeableTab(DashboardScreen, 'Dashboard');
+const SwipeableJournalScreen = withSwipeableTab(JournalScreen, 'Journal');
+const SwipeableDreamsGoalsScreen = withSwipeableTab(DreamsGoalsScreen, 'DreamsGoals');
+const SwipeableTasksScreen = withSwipeableTab(TasksAndRemindersScreen, 'Tasks');
+const SwipeableAnalyticsScreen = withSwipeableTab(AnalyticsScreen, 'Analytics');
 
 function MainTabs() {
   const { user } = useAuth();
@@ -297,7 +305,7 @@ function MainTabs() {
       >
       <Tab.Screen
         name="Dashboard"
-        component={DashboardScreen}
+        component={SwipeableDashboardScreen}
         options={{
           title: t('navigation.dashboard'),
           tabBarIcon: ({ color, size, focused }) => renderTabIcon('Dashboard', focused, color, size),
@@ -305,7 +313,7 @@ function MainTabs() {
       />
       <Tab.Screen
         name="Journal"
-        component={JournalScreen}
+        component={SwipeableJournalScreen}
         options={{
           title: t('navigation.journal') || 'Günlük',
           tabBarIcon: ({ color, size, focused }) => renderTabIcon('Journal', focused, color, size),
@@ -313,7 +321,7 @@ function MainTabs() {
       />
       <Tab.Screen
         name="DreamsGoals"
-        component={DreamsGoalsScreen}
+        component={SwipeableDreamsGoalsScreen}
         options={{
           title: t('navigation.dreams') || 'Hedefler',
           tabBarIcon: ({ color, size, focused }) => renderTabIcon('DreamsGoals', focused, color, size),
@@ -321,7 +329,7 @@ function MainTabs() {
       />
       <Tab.Screen
         name="Tasks"
-        component={TasksAndRemindersScreen}
+        component={SwipeableTasksScreen}
         options={{
           title: t('navigation.tasks'),
           tabBarIcon: ({ color, size, focused }) => renderTabIcon('Tasks', focused, color, size),
@@ -329,7 +337,7 @@ function MainTabs() {
       />
       <Tab.Screen
         name="Analytics"
-        component={AnalyticsScreen}
+        component={SwipeableAnalyticsScreen}
         options={{
           title: t('navigation.analytics') || 'Analiz',
           tabBarIcon: ({ color, size, focused }) => renderTabIcon('Analytics', focused, color, size),
