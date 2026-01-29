@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
@@ -28,14 +28,9 @@ import { useDreamsGoals } from '../hooks/useDreamsGoals';
 import { Ionicons } from '@expo/vector-icons';
 import { DiaryEntry } from '../types';
 import { PersonalityCard } from '../components/PersonalityCard';
-import { 
-  requestNotificationPermissions, 
-  scheduleAllNotifications 
-} from '../services/notificationService';
-import { getInspirationByMood, InspirationMessage } from '../data/inspirationMessages';
-import { getGreetingMessage, getUserTimezone } from '../utils/dateTimeUtils';
-import { useTooltips } from '../hooks/useTooltips';
-import Tooltip from '../components/Tooltip';
+import { DailyCard } from '../components/DailyCard';
+import { getOrCreateDailyReward, openDailyReward, DailyReward } from '../services/dailyRewardService';
+import ConfettiCannon from 'react-native-confetti-cannon';
 import MotivationCard from '../components/MotivationCard';
 import { useAppTour } from '../hooks/useAppTour';
 import AppTour from '../components/AppTour';
@@ -43,6 +38,11 @@ import { replaceAppName, replaceNickname, replacePlaceholders } from '../utils/t
 import { getButtonTextColor } from '../utils/colorUtils';
 import { isIPad, getMaxContentWidth, getHorizontalPadding } from '../utils/deviceUtils';
 import { isNetworkError } from '../utils/networkUtils';
+import { useTooltips } from '../hooks/useTooltips';
+import Tooltip from '../components/Tooltip';
+import { InspirationMessage, getInspirationByMood } from '../data/inspirationMessages';
+import { requestNotificationPermissions, scheduleAllNotifications } from '../services/notificationService';
+import { getGreetingMessage, getUserTimezone } from '../utils/dateTimeUtils';
 
 const { width, height: screenHeight } = Dimensions.get('window');
 
@@ -123,12 +123,13 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
     getCategoryById
   } = useTasks(user?.uid);
   const { getTodayReminders } = useReminders(user?.uid);
-  const { achievements, getAchievementStats } = useAchievements(user?.uid);
+  const { achievements, getAchievementStats, registerDailyActivity, userStats } = useAchievements(user?.uid);
   const { getActivePromises } = useDreamsGoals(user?.uid);
 
   const [showHealthModal, setShowHealthModal] = useState(false);
   const [showStreakModal, setShowStreakModal] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [hasSeenWelcome, setHasSeenWelcome] = useState(false);
   const [dailyInspiration, setDailyInspiration] = useState<InspirationMessage | null>(null);
   const [inspirationRefreshing, setInspirationRefreshing] = useState(false);
   const [wellnessData, setWellnessData] = useState<WellnessData>({
@@ -138,6 +139,82 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
     meditationMinutes: 0,
     date: new Date().toISOString().split('T')[0],
   });
+
+  // Daily Reward State
+  const [dailyReward, setDailyReward] = useState<DailyReward | null>(null);
+  const [rewardLoading, setRewardLoading] = useState(true);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const confettiRef = useRef<any>(null);
+
+  // Daily Reward Yükle
+  const loadDailyReward = useCallback(async () => {
+    if (!user) return;
+    
+    try {
+      setRewardLoading(true);
+      
+      // Kullanıcının son durumunu al
+      const moodEntry = entries.find(e => e.date === new Date().toISOString().split('T')[0]);
+      
+      // Streak bilgisini al (Basitçe)
+      // Gerçek uygulamada useAchievements hook'undan alınmalı
+      const streak = 0; 
+
+      const reward = await getOrCreateDailyReward(user.uid, {
+        mood: moodEntry?.mood ? String(moodEntry.mood) : undefined,
+        lastEntry: moodEntry?.content,
+        streak
+      });
+      
+      setDailyReward(reward);
+    } catch (error) {
+      console.error('Failed to load daily reward:', error);
+    } finally {
+      setRewardLoading(false);
+    }
+  }, [user, entries]);
+
+  useEffect(() => {
+    loadDailyReward();
+  }, [loadDailyReward]);
+
+  const handleOpenReward = async () => {
+    if (!dailyReward) return;
+    
+    // UI güncelle
+    setDailyReward((prev: DailyReward | null) => prev ? { ...prev, is_opened: true } : null);
+    
+    // Backend güncelle
+    await openDailyReward(dailyReward.id);
+    
+    // Streak Güncelle
+    try {
+      await registerDailyActivity();
+    } catch (e) {
+      console.error('Streak update failed:', e);
+    }
+    
+    // Konfeti ve Ses
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setShowConfetti(true);
+    
+    // Konfeti bitince state'i resetle
+    setTimeout(() => {
+      setShowConfetti(false);
+    }, 4000);
+  };
+
+
+  // Check welcome status
+  useEffect(() => {
+    AsyncStorage.getItem('hasSeenWelcome').then(value => {
+      if (value !== 'true') {
+        setShowWelcomeModal(true);
+      } else {
+        setHasSeenWelcome(true);
+      }
+    });
+  }, []);
 
   // Animation functions
   const startCardAnimations = () => {
@@ -404,7 +481,6 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
   }, []);
 
   // İlk kullanıcı kontrolü - hoşgeldin mesajı
-  const [hasSeenWelcome, setHasSeenWelcome] = useState<boolean>(false);
   useEffect(() => {
     const checkFirstTimeUser = async () => {
       try {
@@ -2804,259 +2880,167 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
       {/* Header */}
       <View style={dynamicStyles.header}>
         <Text style={dynamicStyles.headerTitle}>
-          {replaceAppName(t('dashboard.welcomeBack') || t('dashboard.welcome'), user?.appAlias || 'Rhythm')} 🌟
-        </Text>
-        <Text style={dynamicStyles.headerSubtitle}>
-          {t('dashboard.headerSubtitle')}
-        </Text>
-        <Text style={dynamicStyles.userGreeting}>
           {replaceNickname(greeting, isAnonymous 
             ? (currentLanguage === 'tr' ? 'Misafir' : currentLanguage === 'es' ? 'Invitado' : 'Guest')
             : (user?.nickname || displayName))}
         </Text>
-        <Text style={dynamicStyles.userEmail}>{t('dashboard.howAreYou')}</Text>
+        <Text style={dynamicStyles.headerSubtitle}>
+          Bugün nasıl hissediyorsun?
+        </Text>
       </View>
 
-      {/* Today's Mood */}
-      <Animated.View
-        style={{
-          opacity: fadeAnims.mood,
-          transform: [{ scale: Animated.multiply(scaleAnims.mood, pulseAnims.mood) }],
-        }}
-      >
-          <View style={[
-            dynamicStyles.moodCard,
-            {
-              backgroundColor: currentTheme.colors.card,
-              borderWidth: 1,
-              borderColor: currentTheme.colors.border,
-            },
-          ]}>
-          <View
-            style={[
-              dynamicStyles.moodCardGradient,
-              (getTodayMood() as any)?.isDefault && { 
-                opacity: 0.95,
-                borderWidth: 2,
-                borderColor: currentTheme.colors.primary,
-                borderStyle: 'dashed'
-              }
-            ]}
-          >
-        <View style={dynamicStyles.moodHeader}>
-          <Text style={dynamicStyles.moodTitle}>
-            {t('dashboard.expressYourself')}
-                    </Text>
-                  </View>
-        
-        <View style={dynamicStyles.moodContent}>
-                  <View style={[
-            dynamicStyles.moodEmojiContainer,
-            dynamicStyles.moodEmojiContainerDefault
-                  ]}>
-            <Text style={dynamicStyles.recentMood}>✍️</Text>
-                  </View>
-          <View style={dynamicStyles.moodTextContainer}>
-            <Text style={dynamicStyles.moodLabel}>
-              {t('dashboard.captureThisMomentLabel')}
-              </Text>
-            <Text style={dynamicStyles.moodSubtitle}>
-              {t('dashboard.yourThoughtsYourStory')}
-            </Text>
-          </View>
-        </View>
-        
-        <View style={dynamicStyles.moodActionContainer}>
-            <TouchableOpacity 
-            style={dynamicStyles.moodActionButton}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              animateCardPress('mood');
-              navigation.navigate('WriteDiaryStep1' as never);
-            }}
-            activeOpacity={0.8}
-          >
-            <Text style={dynamicStyles.moodActionText}>
-              <Ionicons name="create-outline" size={18} color={currentTheme.colors.primary} />
-              {' '}{t('diary.writeDiary')}
-            </Text>
-            </TouchableOpacity>
-          </View>
-      </View>
-        </View>
-      </Animated.View>
+      {/* Daily Card */}
+      <DailyCard 
+        reward={dailyReward}
+        loading={rewardLoading}
+        onOpen={handleOpenReward}
+      />
 
-      {/* Nefes Egzersizi Hızlı Butonu */}
-      <Animated.View
+      {/* Mini CTA: Write Diary */}
+      <TouchableOpacity
         style={{
-          opacity: fadeAnims.motivation,
-          transform: [{
-            scale: fadeAnims.motivation.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.95, 1],
-            })
-          }]
+          backgroundColor: currentTheme.colors.card,
+          marginHorizontal: 20,
+          marginBottom: 20,
+          borderRadius: 24,
+          padding: 24,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 1,
+          borderColor: currentTheme.colors.border,
+          shadowColor: currentTheme.colors.shadow,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.05,
+          shadowRadius: 12,
+          elevation: 3,
         }}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          navigation.navigate('WriteDiaryStep1' as never);
+        }}
+        activeOpacity={0.8}
       >
+        <Text style={{ fontSize: 18, fontWeight: '600', color: currentTheme.colors.text, marginBottom: 8 }}>
+          Bugün bir şey yazmak ister misin? ✍️
+        </Text>
+        <Text style={{ fontSize: 14, color: currentTheme.colors.secondary }}>
+          İçini dök, rahatla.
+        </Text>
+      </TouchableOpacity>
+
+      {/* Yatay Kaydırılabilir Widgetlar (Horizontal Scroll) */}
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 20, gap: 12, paddingBottom: 20 }}
+      >
+        {/* Widget 1: Kompakt Görevler */}
         <TouchableOpacity
           style={{
             backgroundColor: currentTheme.colors.card,
-            marginHorizontal: horizontalMargin,
-            marginBottom: 20,
+            width: 160,
             borderRadius: 20,
             padding: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 1,
-            borderColor: currentTheme.colors.primary + '20',
-            shadowColor: currentTheme.colors.shadow,
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 8,
-            elevation: 3,
-          }}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            navigation.navigate('Mindfulness' as never);
-          }}
-          activeOpacity={0.8}
-        >
-          <Text style={{
-            fontSize: 17,
-            fontWeight: '700',
-            color: currentTheme.colors.primary,
-            letterSpacing: 0.3,
-          }}>
-            {t('settings.breathingExerciseQuick')}
-          </Text>
-        </TouchableOpacity>
-      </Animated.View>
-
-      {/* Motivation Message (hide for first-time until welcome dismissed) */}
-      {(!showWelcomeModal && hasSeenWelcome) && (
-      <Animated.View
-        style={{
-          opacity: fadeAnims.motivation,
-          transform: [{
-            scale: Animated.multiply(
-              fadeAnims.motivation.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.95, 1],
-              }),
-              pulseAnims.motivation
-            )
-          }]
-        }}
-      >
-        <View style={[
-          dynamicStyles.motivationCard,
-          {
-            backgroundColor: currentTheme.colors.card,
             borderWidth: 1,
             borderColor: currentTheme.colors.border,
-          }
-        ]}>
-            <Text style={dynamicStyles.motivationTitle}>
-              {t('dashboard.dailyReflectionLabel')}
-            </Text>
-            <Text style={dynamicStyles.motivationMessage}>
-              {getMotivationMessage()}
-            </Text>
-          </View>
-      </Animated.View>
-      )}
-
-      {/* Personality Card */}
-      <PersonalityCard />
-
-      {/* Achievements Card */}
-      <Animated.View
-        style={{
-          opacity: fadeAnims.insights,
-          transform: [{
-            scale: fadeAnims.insights.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.95, 1],
-            })
-          }]
-        }}
-      >
-        <TouchableOpacity
-          style={dynamicStyles.achievementsCard}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            navigation.navigate('Achievements');
+            shadowColor: currentTheme.colors.shadow,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.05,
+            shadowRadius: 8,
+            elevation: 2,
           }}
-          activeOpacity={0.8}
+          onPress={() => navigation.navigate('Tasks' as never)}
         >
-          <View style={dynamicStyles.achievementsHeader}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-              <Text style={dynamicStyles.achievementsIcon}>🏆</Text>
-              <Text style={dynamicStyles.achievementsTitle}>
-                {t('dashboard.myAchievements')}
-              </Text>
-                </View>
-            <Ionicons name="chevron-forward" size={20} color={currentTheme.colors.secondary} />
-              </View>
-
-          <View style={dynamicStyles.achievementsStats}>
-            <View style={dynamicStyles.achievementStat}>
-              <Text style={dynamicStyles.achievementStatNumber}>
-                {getAchievementStats().unlocked}
-              </Text>
-              <Text style={dynamicStyles.achievementStatLabel}>
-                {t('dashboard.earned')}
-              </Text>
-          </View>
-            <View style={dynamicStyles.achievementStat}>
-              <Text style={dynamicStyles.achievementStatNumber}>
-                {getAchievementStats().total}
-              </Text>
-              <Text style={dynamicStyles.achievementStatLabel}>
-                {t('dashboard.total')}
-              </Text>
-        </View>
-            <View style={dynamicStyles.achievementStat}>
-              <Text style={dynamicStyles.achievementStatNumber}>
-                {Math.round(getAchievementStats().completionRate)}%
-              </Text>
-              <Text style={dynamicStyles.achievementStatLabel}>
-                {t('dashboard.completion')}
-              </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <Text style={{ fontSize: 24 }}>🎯</Text>
+            <View style={{ backgroundColor: currentTheme.colors.primary + '20', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
+              <Text style={{ fontSize: 10, fontWeight: 'bold', color: currentTheme.colors.primary }}>BUGÜN</Text>
             </View>
           </View>
-
-          <View style={dynamicStyles.achievementsProgress}>
-            <Text style={dynamicStyles.achievementsProgressText}>
-              {getAchievementStats().unlocked} / {getAchievementStats().total} {t('dashboard.badgesEarned')}
-            </Text>
-            <View style={dynamicStyles.achievementsProgressBar}>
-              <View 
-                style={[
-                  dynamicStyles.achievementsProgressFill,
-                  { width: `${getAchievementStats().completionRate}%` }
-                ]} 
-              />
-        </View>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: currentTheme.colors.text, marginBottom: 4 }}>
+            Aklındakiler
+          </Text>
+          <Text style={{ fontSize: 12, color: currentTheme.colors.secondary }}>
+            {todayCompletedCount}/{todayTasks.length} tamamlandı
+          </Text>
+          <View style={{ height: 4, backgroundColor: currentTheme.colors.border + '40', borderRadius: 2, marginTop: 8, width: '100%' }}>
+            <View style={{ 
+              height: '100%', 
+              backgroundColor: currentTheme.colors.primary, 
+              borderRadius: 2, 
+              width: `${todayTasks.length > 0 ? (todayCompletedCount / todayTasks.length) * 100 : 0}%` 
+            }} />
           </View>
-
-              <TouchableOpacity
-            style={dynamicStyles.achievementsButton}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              navigation.navigate('Achievements');
-            }}
-            activeOpacity={0.8}
-          >
-            <Text style={dynamicStyles.achievementsButtonText}>
-              {t('dashboard.seeAllAchievements')} 🏆
-                  </Text>
-          </TouchableOpacity>
         </TouchableOpacity>
-      </Animated.View>
 
-      {/* Promises Widget */}
+        {/* Widget 2: Kompakt Sözler */}
+        <TouchableOpacity
+          style={{
+            backgroundColor: currentTheme.colors.card,
+            width: 160,
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: currentTheme.colors.border,
+            shadowColor: currentTheme.colors.shadow,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.05,
+            shadowRadius: 8,
+            elevation: 2,
+          }}
+          onPress={() => navigation.navigate('DreamsGoals' as never)}
+        >
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <Text style={{ fontSize: 24 }}>💫</Text>
+            {getActivePromises().length > 0 && (
+              <View style={{ backgroundColor: '#8b5cf620', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
+                <Text style={{ fontSize: 10, fontWeight: 'bold', color: '#8b5cf6' }}>AKTİF</Text>
+              </View>
+            )}
+          </View>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: currentTheme.colors.text, marginBottom: 4 }}>
+            Sözlerin
+          </Text>
+          <Text style={{ fontSize: 12, color: currentTheme.colors.secondary }} numberOfLines={1}>
+            {getActivePromises().length > 0 ? getActivePromises()[0].text : 'Kendine bir söz ver'}
+          </Text>
+        </TouchableOpacity>
+
+        {/* Widget 3: Kompakt Mindfulness */}
+        <TouchableOpacity
+          style={{
+            backgroundColor: currentTheme.colors.card,
+            width: 160,
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: currentTheme.colors.border,
+            shadowColor: currentTheme.colors.shadow,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.05,
+            shadowRadius: 8,
+            elevation: 2,
+          }}
+          onPress={() => navigation.navigate('Mindfulness' as never)}
+        >
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <Text style={{ fontSize: 24 }}>🌬️</Text>
+          </View>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: currentTheme.colors.text, marginBottom: 4 }}>
+            Nefes Al
+          </Text>
+          <Text style={{ fontSize: 12, color: currentTheme.colors.secondary }}>
+            Kısa bir mola ver
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+
+      {/* Mini Stats: Streak */}
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 40, opacity: 0.7 }}>
+        <Text style={{ fontSize: 14, color: currentTheme.colors.secondary }}>
+          🌱 {userStats.currentStreak} gündür buradasın
+        </Text>
+      </View>
       {getActivePromises().length > 0 && (
         <Animated.View
           style={{
@@ -3267,6 +3251,18 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
         onNext={tour.handleNext}
         onSkip={tour.handleSkip}
         onComplete={tour.handleComplete}
+      />
+    )}
+
+    {/* Confetti */}
+    {showConfetti && (
+      <ConfettiCannon
+        ref={confettiRef}
+        count={200}
+        origin={{x: Dimensions.get('window').width / 2, y: 0}}
+        autoStart={true}
+        fadeOut={true}
+        fallSpeed={3000}
       />
     )}
 

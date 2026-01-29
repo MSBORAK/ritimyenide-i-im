@@ -1,0 +1,38 @@
+      {/* Mini CTA: Write Diary */}
+      <TouchableOpacity
+        style={{
+          backgroundColor: currentTheme.colors.card,
+          marginHorizontal: 20,
+          marginBottom: 20,
+          borderRadius: 24,
+          padding: 24,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 1,
+          borderColor: currentTheme.colors.border,
+          shadowColor: currentTheme.colors.shadow,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.05,
+          shadowRadius: 12,
+          elevation: 3,
+        }}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          navigation.navigate('WriteDiaryStep1' as never);
+        }}
+        activeOpacity={0.8}
+      >
+        <Text style={{ fontSize: 18, fontWeight: '600', color: currentTheme.colors.text, marginBottom: 8 }}>
+          Bugün bir şey yazmak ister misin? ✍️
+        </Text>
+        <Text style={{ fontSize: 14, color: currentTheme.colors.secondary }}>
+          İçini dök, rahatla.
+        </Text>
+      </TouchableOpacity>
+
+      {/* Mini Stats: Streak */}
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 40, opacity: 0.7 }}>
+        <Text style={{ fontSize: 14, color: currentTheme.colors.secondary }}>
+          🌱 {userStats.currentStreak} gündür buradasın
+        </Text>
+      </View>

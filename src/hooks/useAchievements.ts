@@ -37,6 +37,9 @@ export interface UserStats {
   level: number;
   experience: number;
   nextLevelExp: number;
+  
+  // Genel aktivite takibi (Card, Diary vb.)
+  lastActivityDate?: string;
 }
 
 export interface AchievementDefinition {
@@ -946,6 +949,73 @@ export const useAchievements = (userId?: string) => {
     checkHealthAchievements,
     checkReminderAchievements,
     refreshData,
+    
+    // Günlük aktivite kaydı (Streak artırma)
+    registerDailyActivity: async () => {
+      const today = new Date().toISOString().split('T')[0];
+      
+      // Mevcut stats'ı yeniden yükle
+      const statsKey = userId ? `${USER_STATS_STORAGE_KEY}_${userId}` : USER_STATS_STORAGE_KEY;
+      const currentStatsData = await AsyncStorage.getItem(statsKey);
+      let currentStats: UserStats = userStats;
+      if (currentStatsData) {
+        currentStats = JSON.parse(currentStatsData);
+      }
+      
+      // Bugün zaten aktivite varsa çık
+      if (currentStats.lastActivityDate === today) {
+        console.log('📅 Activity already registered for today');
+        return;
+      }
+      
+      // Dün müydü kontrol et
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toISOString().split('T')[0];
+      
+      // Son aktivite veya son günlük tarihi
+      const lastDate = currentStats.lastActivityDate || currentStats.lastDiaryDate;
+      
+      let newStreak = currentStats.currentStreak;
+      
+      if (lastDate === yesterdayStr) {
+        // Zincir devam ediyor
+        newStreak += 1;
+        console.log(`🔥 Streak continued! New streak: ${newStreak}`);
+      } else if (lastDate !== today) {
+        // Zincir kırıldı (veya ilk kez)
+        // Ama eğer bugün zaten streak 1 ise (belki başka yerden set edildi), dokunma?
+        // Hayır, eğer dün yoksa, streak 1 olur.
+        if (newStreak <= 1 && !lastDate) {
+             newStreak = 1; 
+        } else if (lastDate !== yesterdayStr) {
+             // Dün yapılmamış
+             newStreak = 1;
+             console.log('💔 Streak broken. Reset to 1');
+        }
+      }
+      
+      const newStats: UserStats = {
+        ...currentStats,
+        lastActivityDate: today,
+        currentStreak: newStreak,
+        longestStreak: Math.max(currentStats.longestStreak, newStreak),
+        appUsageDays: (currentStats.appUsageDays || 0) + 1
+      };
+      
+      // Kaydet ve state güncelle
+      await saveUserStats(newStats);
+      setUserStats(newStats);
+      
+      // Streak başarılarını kontrol et
+      await checkAchievements({
+        currentStreak: newStreak,
+        appUsageDays: newStats.appUsageDays
+      });
+      
+      return newStreak;
+    },
+
     checkHabitAchievements: async (totalCompletions: number, longestStreak: number, perfectWeeks: number = 0) => {
       const newAchievements: Achievement[] = [];
       

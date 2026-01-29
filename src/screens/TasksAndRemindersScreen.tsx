@@ -897,8 +897,14 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       fontSize: 22,
       fontWeight: '700',
       color: currentTheme.colors.text,
-      marginBottom: 16,
+      marginBottom: 8,
       fontFamily: 'Poppins_700Bold',
+    },
+    sectionSubtitle: {
+      fontSize: 14,
+      color: currentTheme.colors.secondary,
+      marginBottom: 20,
+      opacity: 0.8,
     },
     tabContainer: {
       flexDirection: 'row',
@@ -1255,7 +1261,8 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     },
     completedTaskTitle: {
       textDecorationLine: 'line-through',
-      color: currentTheme.colors.secondary,
+      color: currentTheme.colors.muted,
+      fontStyle: 'italic',
     },
     completedTaskDetails: {
       color: currentTheme.colors.secondary,
@@ -1344,7 +1351,10 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
         {/* Görevler Bölümü */}
         <View style={dynamicStyles.tasksSection}>
           <Text style={dynamicStyles.sectionTitle}>
-            📋 {t('navigation.tasks')}
+            🎯 {t('tasks.title')}
+          </Text>
+          <Text style={dynamicStyles.sectionSubtitle}>
+            Bugünkü adımların, yarınki hikayen.
           </Text>
           
           <View style={dynamicStyles.tabContainer}>
@@ -1378,7 +1388,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
           <Animated.View style={{ opacity: fadeAnim }}>
             {filteredTasks.length === 0 ? (
               <View style={dynamicStyles.emptyState}>
-                <Text style={dynamicStyles.emptyIcon}>📝</Text>
+                <Text style={dynamicStyles.emptyIcon}>🌿</Text>
                 <Text style={dynamicStyles.emptyTitle}>
                   {t('tasks.noTasks')}
                 </Text>
@@ -1391,7 +1401,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
                 {/* Bekleyen Görevler */}
                 {pendingTasks.filter(t => t.title && t.title.trim().length > 0).length > 0 && (
                   <View>
-                    <Text style={dynamicStyles.subsectionTitle}>🔄 Bekleyen Görevler</Text>
+                    <Text style={dynamicStyles.subsectionTitle}>🔄 {t('tasks.pending')}</Text>
                     {pendingTasks.filter(t => t.title && t.title.trim().length > 0).map((task) => (
                       <TouchableOpacity
                         key={task.id}
@@ -1464,7 +1474,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
                 {/* Tamamlanan Görevler */}
                 {completedTasks.filter(t => t.title && t.title.trim().length > 0).length > 0 && (
                   <View>
-                    <Text style={dynamicStyles.subsectionTitle}>✅ {t('settings.completedTasks')}</Text>
+                    <Text style={dynamicStyles.subsectionTitle}>✅ {t('tasks.completed')}</Text>
                     {completedTasks.filter(t => t.title && t.title.trim().length > 0).map((task) => (
                       <View key={task.id} style={[dynamicStyles.taskCard, dynamicStyles.completedTaskCard]}>
                         <View style={dynamicStyles.taskLeft}>

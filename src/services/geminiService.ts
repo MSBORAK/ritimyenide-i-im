@@ -322,6 +322,76 @@ Sadece JSON döndür, başka açıklama yapma.
 };
 
 /**
+ * Daily Card İçeriği Oluştur
+ * Kullanıcı için günün kartını oluşturur (Söz, Görev, Soru vb.)
+ */
+export const generateDailyCardContent = async (
+  userMood?: string, 
+  lastDiaryEntry?: string,
+  userStreak?: number
+): Promise<{
+  type: 'quote' | 'micro_task' | 'reflection' | 'xp';
+  title: string;
+  content: string;
+  rarity?: 'common' | 'rare' | 'legendary';
+}> => {
+  const prompt = `
+Daily App için "Daily Card" içeriği oluştur.
+Kullanıcı Bağlamı:
+${userMood ? `- Son Ruh Hali: ${userMood}` : ''}
+${lastDiaryEntry ? `- Son Günlük Özeti: ${lastDiaryEntry.substring(0, 100)}...` : ''}
+${userStreak ? `- Streak: ${userStreak} gün` : ''}
+
+GÖREV:
+Kullanıcıya o gün için samimi, yargılamayan, spiritüel ama seküler, dostane bir "hediye" ver.
+Bu bir "Günün Sözü", "Mikro Görev" (1 dakikalık), veya "Düşünce Sorusu" olabilir.
+
+KURALLAR:
+1. Asla "yapmalısın", "etmelisin" gibi emir kipi kullanma.
+2. Tonun "eski bir dost" veya "bilge bir yol arkadaşı" gibi olsun.
+3. Çok kısa olsun (maksimum 2-3 cümle).
+4. Çıktı JSON formatında olmalı.
+
+JSON FORMATI:
+{
+  "type": "quote" | "micro_task" | "reflection", 
+  "title": "Kısa Başlık (Ör: Kendine Not, Küçük Bir An, Derin Nefes)",
+  "content": "İçerik metni buraya",
+  "rarity": "common" | "rare" | "legendary" (Nadir içerikler %5 ihtimalle çıksın)
+}
+
+Sadece JSON döndür.
+`;
+
+  try {
+    const response = await generateText(prompt);
+    // JSON'u temizle ve parse et (Markdown bloklarını kaldır)
+    const jsonStr = response.replace(/```json/g, '').replace(/```/g, '').trim();
+    const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+    
+    if (jsonMatch) {
+      return JSON.parse(jsonMatch[0]);
+    }
+    
+    // Fallback response
+    return {
+      type: 'quote',
+      title: 'Günün Sözü',
+      content: 'Bugün sadece kendin olman yeterli.',
+      rarity: 'common'
+    };
+  } catch (error) {
+    console.error('Daily Card content error:', error);
+    return {
+      type: 'quote',
+      title: 'Günün Sözü',
+      content: 'Her yeni gün, yeni bir başlangıçtır.',
+      rarity: 'common'
+    };
+  }
+};
+
+/**
  * Gemini API'nin kullanılabilir olup olmadığını kontrol et
  */
 export const isGeminiAvailable = (): boolean => {

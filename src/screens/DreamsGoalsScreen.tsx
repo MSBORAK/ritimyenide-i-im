@@ -270,8 +270,8 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
       >
         <Ionicons name="add-circle-outline" size={28} color={currentTheme.colors.primary} />
         <Text style={dynamicStyles.addNewButtonText}>
-          {activeTab === 'dreams' ? t('dreams.addNewDream') : 
-           activeTab === 'goals' ? t('dreams.addNewGoal') : 
+          {activeTab === 'dreams' ? t('dreams.addDream') : 
+           activeTab === 'goals' ? t('dreams.addGoal') : 
            t('dreams.makeNewPromise')}
         </Text>
       </TouchableOpacity>
@@ -564,32 +564,34 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
       paddingTop: 20,
     },
     cardsList: {
-      flexDirection: 'column',
-      gap: 16,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      gap: 12,
     },
     card: {
-      borderRadius: 16,
+      width: '48%', // Pinterest style (2 sütun)
+      borderRadius: 20,
       overflow: 'hidden',
-      marginBottom: 16,
+      marginBottom: 8,
       shadowColor: currentTheme.colors.shadow,
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.2,
-      shadowRadius: 8,
-      elevation: 6,
-      width: '100%',
+      shadowOpacity: 0.1,
+      shadowRadius: 12,
+      elevation: 4,
       backgroundColor: currentTheme.colors.card,
       borderWidth: 1,
       borderColor: currentTheme.colors.border,
     },
     cardGradient: {
       padding: 16,
-      paddingBottom: 20,
-      borderRadius: 16,
+      paddingBottom: 16,
+      borderRadius: 20,
       flex: 1,
       position: 'relative',
       justifyContent: 'space-between',
       backgroundColor: 'transparent',
-      borderWidth: 1,
+      minHeight: 160, // Kartlara biraz boy verelim
     },
     glassCard: {},
     accentBand: {},
@@ -647,15 +649,17 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
       marginBottom: 8,
     },
     cardTitle: {
-      fontSize: 20,
-      fontWeight: 'bold',
+      fontSize: 16,
+      fontWeight: '700',
       color: currentTheme.colors.text,
-      marginBottom: 8,
+      marginBottom: 6,
+      lineHeight: 22,
     },
     cardDescription: {
-      fontSize: 14,
+      fontSize: 12,
       color: currentTheme.colors.secondary,
-      lineHeight: 20,
+      lineHeight: 18,
+      opacity: 0.8,
     },
     cardMeta: {
       fontSize: 12,
@@ -852,7 +856,7 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
                   }}
                 >
                   <Ionicons name="add-circle-outline" size={28} color={currentTheme.colors.primary} />
-                  <Text style={dynamicStyles.addNewButtonText}>{t('dreams.addNewDream')}</Text>
+                  <Text style={dynamicStyles.addNewButtonText}>{t('dreams.addDream')}</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -876,7 +880,7 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
                   }}
                 >
                   <Ionicons name="add-circle-outline" size={28} color={currentTheme.colors.primary} />
-                  <Text style={dynamicStyles.addNewButtonText}>{t('dreams.addNewGoal')}</Text>
+                  <Text style={dynamicStyles.addNewButtonText}>{t('dreams.addGoal')}</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -955,9 +959,9 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
                   flex: 1,
                   textAlign: 'center',
                 }}>
-                  {activeTab === 'dreams' ? t('dreams.newDream') : 
-                   activeTab === 'goals' ? t('dreams.newGoal') : 
-                   t('dreams.newPromise')}
+                  {activeTab === 'dreams' ? t('dreams.addDream') : 
+                   activeTab === 'goals' ? t('dreams.addGoal') : 
+                   t('dreams.makeNewPromise')}
                 </Text>
                 <TouchableOpacity
                   onPress={() => setShowAddModal(false)}
