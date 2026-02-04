@@ -104,126 +104,120 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
 
   const typeConfig = getTypeConfig();
   const { height } = Dimensions.get('window');
-  const safeAreaBottom = Platform.OS === 'ios' ? 34 : 0; // iOS home indicator height
-  const safeAreaTop = Platform.OS === 'ios' ? 44 : 0; // iOS status bar height
-  const padding = 30; // Padding for modal spacing
+  const safeAreaBottom = Platform.OS === 'ios' ? 34 : 0;
+  const safeAreaTop = Platform.OS === 'ios' ? 44 : 0;
+  const padding = 24;
   const availableHeight = height - safeAreaTop - safeAreaBottom - padding;
-  // Beyaz kart sabit yükseklik: ekranın %65'i (60-70 arası)
-  const modalHeight = Math.min(availableHeight, height * 0.65);
+  const modalHeight = Math.min(availableHeight, height * 0.48);
 
-  // Orta alan (ScrollView) sabit yükseklik: yaklaşık header ~148px, footer ~100px, padding 40
-  const APPROX_HEADER = 148;
-  const APPROX_FOOTER = 100;
-  const scrollAreaHeight = Math.max(150, modalHeight - APPROX_HEADER - APPROX_FOOTER - 40);
+  const APPROX_HEADER = 118;
+  const APPROX_FOOTER = 88;
+  const scrollAreaHeight = Math.max(120, modalHeight - APPROX_HEADER - APPROX_FOOTER - 32);
 
   const dynamicStyles = StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: currentTheme.colors.background + 'E6', // %90 opacity
+      backgroundColor: currentTheme.colors.background + 'E6',
       justifyContent: 'center',
       alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: Platform.OS === 'ios' ? 15 : 15, // Less padding for taller modal
+      paddingHorizontal: 24,
+      paddingVertical: 20,
     },
-    // Beyaz kart: maksimum yükseklik, başlık ve buton sabit, orta alan scroll
     container: {
       backgroundColor: currentTheme.colors.card,
-      borderRadius: 24,
+      borderRadius: 20,
       padding: 0,
-      width: width * 0.9,
-      maxWidth: 400,
+      width: width * 0.84,
+      maxWidth: 340,
       maxHeight: modalHeight,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.25,
-      shadowRadius: 20,
-      elevation: 10,
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.2,
+      shadowRadius: 16,
+      elevation: 8,
       borderWidth: 2,
       borderColor: typeConfig.borderColor,
       overflow: 'hidden',
       flexDirection: 'column',
       flex: 0,
     },
-    // Başlık (Privacy Policy): sabit, scroll dışında
     header: {
       backgroundColor: typeConfig.bgColor,
-      borderTopLeftRadius: 22,
-      borderTopRightRadius: 22,
-      padding: 20,
+      borderTopLeftRadius: 18,
+      borderTopRightRadius: 18,
+      padding: 14,
       alignItems: 'center',
       borderBottomWidth: 1,
       borderBottomColor: typeConfig.borderColor,
       flexShrink: 0,
     },
     iconContainer: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
       backgroundColor: currentTheme.colors.card,
       justifyContent: 'center',
       alignItems: 'center',
-      marginBottom: 16,
+      marginBottom: 10,
       shadowColor: typeConfig.iconColor,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.3,
-      shadowRadius: 8,
-      elevation: 6,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 6,
+      elevation: 4,
       borderWidth: 2,
       borderColor: typeConfig.iconColor + '30',
     },
     title: {
-      fontSize: 20,
+      fontSize: 18,
       fontWeight: 'bold',
       color: typeConfig.titleColor,
       textAlign: 'center',
-      marginBottom: 8,
+      marginBottom: 4,
     },
-    // Orta alan: sadece burası scroll olacak
     content: {
       flexShrink: 1,
-      padding: 20,
+      padding: 14,
       minHeight: 0,
       overflow: 'hidden',
     },
     scrollContent: {
-      paddingBottom: 48,
+      paddingBottom: 24,
       flexGrow: 0,
     },
     message: {
-      fontSize: 16,
+      fontSize: 15,
       color: currentTheme.colors.text,
       textAlign: 'left',
-      lineHeight: 24,
+      lineHeight: 22,
       flexShrink: 0,
     },
-    // OK butonu: sabit, scroll dışında
     buttonContainer: {
-      gap: 12,
-      padding: 20,
-      paddingTop: 16,
+      gap: 8,
+      padding: 14,
+      paddingTop: 12,
       borderTopWidth: 1,
       borderTopColor: currentTheme.colors.border + '30',
       backgroundColor: currentTheme.colors.card,
       flexShrink: 0,
     },
     button: {
-      paddingVertical: 16,
-      paddingHorizontal: 24,
-      borderRadius: 16,
+      paddingVertical: 12,
+      paddingHorizontal: 18,
+      borderRadius: 12,
       borderWidth: 2,
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'center',
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.15,
-      shadowRadius: 8,
-      elevation: 4,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.12,
+      shadowRadius: 6,
+      elevation: 3,
     },
     buttonText: {
-      fontSize: 16,
+      fontSize: 15,
       fontWeight: 'bold',
-      marginLeft: 8,
+      marginLeft: 6,
     },
     secondaryButtonText: {
       color: currentTheme.colors.text,
@@ -231,11 +225,11 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
     },
     closeButton: {
       position: 'absolute',
-      top: 16,
-      right: 16,
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+      top: 12,
+      right: 12,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
       backgroundColor: currentTheme.colors.accent,
       justifyContent: 'center',
       alignItems: 'center',
@@ -268,7 +262,7 @@ export const CustomAlert: React.FC<CustomAlertProps> = ({
           {/* Header - sabit */}
           <View style={dynamicStyles.header}>
             <View style={dynamicStyles.iconContainer}>
-              <Ionicons name={typeConfig.icon} size={32} color={typeConfig.iconColor} />
+              <Ionicons name={typeConfig.icon} size={28} color={typeConfig.iconColor} />
             </View>
             <Text style={dynamicStyles.title}>{title}</Text>
           </View>

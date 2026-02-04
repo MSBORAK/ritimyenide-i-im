@@ -34,18 +34,15 @@ const generateTextViaREST = async (prompt: string): Promise<string> => {
     throw new Error('Gemini API Key yapılandırılmamış');
   }
 
-  // Güncel ve desteklenen modelleri dene (models/ prefix ile)
+  // Güncel ve desteklenen modelleri dene (önce 1.5, sonra 2.5; gemini-pro artık 404 veriyor)
   const apiVersions = ['v1beta', 'v1'];
-  const modelNames = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-pro'];
+  const modelNames = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'];
   
   for (const apiVersion of apiVersions) {
     for (const modelName of modelNames) {
       try {
-        // REST API'de models/ prefix'i gerekiyor
         const API_URL = `https://generativelanguage.googleapis.com/${apiVersion}/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`;
-        console.log(`🔍 Deneniyor: ${apiVersion}/models/${modelName}`);
-        console.log('🚀 REST API çağrısı başlatılıyor...');
-        console.log('📝 Prompt uzunluğu:', prompt.length);
+        if (__DEV__) console.log(`🔍 Deneniyor: ${apiVersion}/models/${modelName}`);
       
       const response = await fetch(API_URL, {
         method: 'POST',
@@ -61,47 +58,29 @@ const generateTextViaREST = async (prompt: string): Promise<string> => {
         }),
       });
 
-        console.log(`✅ REST API response alındı (${apiVersion}/${modelName}), status:`, response.status);
-
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
-          console.error(`❌ ${apiVersion}/${modelName} hatası:`, errorData);
-          
-          // Son kombinasyon değilse devam et
+          const msg = errorData?.error?.message || response.statusText;
           const isLastCombination = apiVersions.indexOf(apiVersion) === apiVersions.length - 1 && 
                                      modelNames.indexOf(modelName) === modelNames.length - 1;
-          
           if (!isLastCombination) {
-            console.log(`⚠️ ${apiVersion}/${modelName} başarısız, bir sonraki kombinasyon deneniyor...`);
+            if (__DEV__) console.warn(`⚠️ ${apiVersion}/${modelName} başarısız, sonraki deneniyor:`, msg);
             continue;
           }
-          
-          throw new Error(`API hatası: ${response.status} - ${errorData?.error?.message || response.statusText}`);
+          throw new Error(`API hatası: ${response.status} - ${msg}`);
         }
 
         const data = await response.json();
-        console.log(`✅ REST API data parse edildi (${apiVersion}/${modelName})`);
-
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        
-        if (!text || text.trim().length === 0) {
-          throw new Error('AI\'dan boş yanıt alındı');
-        }
-
-        console.log(`✅ Metin çıkarıldı (${apiVersion}/${modelName}), uzunluk:`, text.length);
+        if (!text || text.trim().length === 0) throw new Error('AI\'dan boş yanıt alındı');
         return text;
       } catch (error: any) {
-        // Son kombinasyon değilse devam et
         const isLastCombination = apiVersions.indexOf(apiVersion) === apiVersions.length - 1 && 
                                    modelNames.indexOf(modelName) === modelNames.length - 1;
-        
         if (!isLastCombination) {
-          console.log(`⚠️ ${apiVersion}/${modelName} hatası, bir sonraki kombinasyon deneniyor...`, error?.message);
+          if (__DEV__) console.warn(`⚠️ ${apiVersion}/${modelName} hatası, sonraki deneniyor:`, error?.message);
           continue;
         }
-        
-        // Son kombinasyon da başarısız olduysa hatayı fırlat
-        console.error('❌ Tüm REST API kombinasyonları başarısız:', error?.message);
         throw error;
       }
     }
@@ -122,8 +101,8 @@ export const generateText = async (prompt: string): Promise<string> => {
         console.log('🚀 SDK ile Gemini API çağrısı başlatılıyor...');
         console.log('📝 Prompt uzunluğu:', prompt.length);
         
-        // Güncel modelleri sırayla dene
-        const sdkModels = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-pro'];
+        // Güncel modelleri sırayla dene (1.5 ve 2.x desteklenen modeller)
+        const sdkModels = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'];
         let model;
         let lastError: any = null;
         
@@ -256,25 +235,40 @@ Mesaj kısa, ilham verici ve güçlendirici olsun. Türkçe yaz.
 };
 
 /**
- * Görev önerileri oluştur
+ * Görev önerileri oluştur – önce kullanıcının görevlerine göre, yoksa hedeflerine göre
  */
-export const suggestTasks = async (userGoals?: string[]): Promise<string[]> => {
+export const suggestTasks = async (userTasks?: string[], userGoals?: string[]): Promise<string[]> => {
+  const hasTasks = userTasks && userTasks.length > 0;
+  const hasGoals = userGoals && userGoals.length > 0;
   const prompt = `
-Kullanıcı için bugün yapabileceği 3-5 görev öner. 
-${userGoals && userGoals.length > 0 ? `Kullanıcının hedefleri: ${userGoals.join(', ')}` : ''}
+Kullanıcı için bugün yapılabilecek 3-5 SOMUT GÖREV öner. Her satır tek bir yapılacak iş olsun.
+${hasTasks ? `Kullanıcının bugünkü görevleri: ${userTasks!.join(', ')}. Bu görevlere uyumlu, tamamlayıcı veya ilişkili yeni görevler öner (aynısını tekrarlama).` : ''}
+${!hasTasks && hasGoals ? `Kullanıcının hedefleri: ${userGoals!.join(', ')}. Buna göre somut görevler öner.` : ''}
+${!hasTasks && !hasGoals ? 'Genel günlük verimlilik ve iyi olma hali için 3-5 somut görev öner.' : ''}
 
-Her görev kısa ve net olsun. Sadece görevleri listele, başka açıklama yapma.
-Türkçe yaz.
+KURALLAR:
+- Sadece yapılacak işin adını yaz (ör: "30 dakika yürüyüş", "Bir bölüm kitap oku", "Su içmeyi hatırla").
+- "Bugün için görevlerin", "Görevler:", "Öneriler:" gibi başlık veya etiket YAZMA.
+- Her satırda sadece bir görev, numara veya tire koyma. Türkçe yaz.
   `;
 
   try {
     const response = await generateText(prompt);
-    // Görevleri satırlara ayır ve temizle
-    return response
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line.length > 0 && !line.match(/^\d+\./)) // Numara işaretlerini kaldır
-      .slice(0, 5); // Maksimum 5 görev
+    const rawLines = response.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+    // Numara/tire kaldır, başlık/etiket benzeri satırları atla
+    const skipPatterns = [
+      /^[\d\.\-\*]\s*/,
+      /görevlerin:?$/i,
+      /^bugün için\s+(görev|öneri)/i,
+      /^öneriler:?$/i,
+      /^görevler:?$/i,
+      /:$/, // "Başlık:" gibi
+    ];
+    const tasks = rawLines
+      .map(line => line.replace(/^[\d\.\-\*]\s*/, '').trim())
+      .filter(line => line.length > 2 && !skipPatterns.some(p => p.test(line)))
+      .slice(0, 5);
+    return tasks;
   } catch (error) {
     console.error('Görev önerisi hatası:', error);
     return [];

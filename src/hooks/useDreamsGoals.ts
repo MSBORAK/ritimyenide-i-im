@@ -313,7 +313,6 @@ export const useDreamsGoals = (userId?: string) => {
   };
 
   const deleteDream = async (dreamId: string) => {
-    // Supabase'den sil (userId varsa)
     if (userId) {
       try {
         const { error: deleteError } = await supabase
@@ -323,19 +322,21 @@ export const useDreamsGoals = (userId?: string) => {
           .eq('user_id', userId);
 
         if (deleteError && !isNetworkError(deleteError)) {
-          console.error('Supabase delete error:', deleteError);
+          console.warn('Supabase delete dream error (continuing locally):', deleteError);
         }
       } catch (supabaseErr) {
-        if (isNetworkError(supabaseErr)) {
-          console.warn('⚠️ Network error deleting dream, using local:', supabaseErr);
-        } else {
-          console.error('Supabase delete failed, using local:', supabaseErr);
+        if (!isNetworkError(supabaseErr)) {
+          console.warn('Supabase delete dream failed (continuing locally):', supabaseErr);
         }
       }
     }
 
-    const filteredDreams = dreams.filter(d => d.id !== dreamId);
-    await saveDreams(filteredDreams);
+    const key = userId ? `${DREAMS_KEY}_${userId}` : DREAMS_KEY;
+    setDreams(prev => {
+      const next = prev.filter(d => d.id !== dreamId);
+      AsyncStorage.setItem(key, JSON.stringify(next)).catch(e => console.error('Error persisting dreams after delete:', e));
+      return next;
+    });
   };
 
   const toggleFavoriteDream = async (dreamId: string) => {
@@ -453,7 +454,6 @@ export const useDreamsGoals = (userId?: string) => {
   };
 
   const deleteGoal = async (goalId: string) => {
-    // Supabase'den sil (userId varsa)
     if (userId) {
       try {
         const { error: deleteError } = await supabase
@@ -463,19 +463,21 @@ export const useDreamsGoals = (userId?: string) => {
           .eq('user_id', userId);
 
         if (deleteError && !isNetworkError(deleteError)) {
-          console.error('Supabase delete error:', deleteError);
+          console.warn('Supabase delete goal error (continuing locally):', deleteError);
         }
       } catch (supabaseErr) {
-        if (isNetworkError(supabaseErr)) {
-          console.warn('⚠️ Network error deleting goal, using local:', supabaseErr);
-        } else {
-          console.error('Supabase delete failed, using local:', supabaseErr);
+        if (!isNetworkError(supabaseErr)) {
+          console.warn('Supabase delete goal failed (continuing locally):', supabaseErr);
         }
       }
     }
 
-    const filteredGoals = goals.filter(g => g.id !== goalId);
-    await saveGoals(filteredGoals);
+    const key = userId ? `${GOALS_KEY}_${userId}` : GOALS_KEY;
+    setGoals(prev => {
+      const next = prev.filter(g => g.id !== goalId);
+      AsyncStorage.setItem(key, JSON.stringify(next)).catch(e => console.error('Error persisting goals after delete:', e));
+      return next;
+    });
   };
 
   const updateGoalProgress = async (goalId: string, progress: number) => {
@@ -572,7 +574,6 @@ export const useDreamsGoals = (userId?: string) => {
   };
 
   const deletePromise = async (promiseId: string) => {
-    // Supabase'den sil (userId varsa)
     if (userId) {
       try {
         const { error: deleteError } = await supabase
@@ -582,19 +583,21 @@ export const useDreamsGoals = (userId?: string) => {
           .eq('user_id', userId);
 
         if (deleteError && !isNetworkError(deleteError)) {
-          console.error('Supabase delete error:', deleteError);
+          console.warn('Supabase delete promise error (continuing locally):', deleteError);
         }
       } catch (supabaseErr) {
-        if (isNetworkError(supabaseErr)) {
-          console.warn('⚠️ Network error deleting promise, using local:', supabaseErr);
-        } else {
-          console.error('Supabase delete failed, using local:', supabaseErr);
+        if (!isNetworkError(supabaseErr)) {
+          console.warn('Supabase delete promise failed (continuing locally):', supabaseErr);
         }
       }
     }
 
-    const filteredPromises = promises.filter(p => p.id !== promiseId);
-    await savePromises(filteredPromises);
+    const key = userId ? `${PROMISES_KEY}_${userId}` : PROMISES_KEY;
+    setPromises(prev => {
+      const next = prev.filter(p => p.id !== promiseId);
+      AsyncStorage.setItem(key, JSON.stringify(next)).catch(e => console.error('Error persisting promises after delete:', e));
+      return next;
+    });
   };
 
   const togglePromiseActive = async (promiseId: string) => {

@@ -38,6 +38,11 @@ export default function CelebrationModal({
   const { t } = useLanguage();
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const confettiKeyRef = useRef(0);
+  const prevVisibleRef = useRef(false);
+  if (visible && !prevVisibleRef.current) confettiKeyRef.current += 1;
+  if (!visible) prevVisibleRef.current = false;
+  if (visible) prevVisibleRef.current = true;
 
   // Simple luminance check for dynamic theming
   const hexToRgb = (hex: string) => {
@@ -168,8 +173,9 @@ export default function CelebrationModal({
           }
         ]}
       >
-        {/* Konfeti Efekti */}
+        {/* Konfeti Efekti - key ile her açılışta yeniden tetiklenir */}
         <ConfettiCannon
+          key={confettiKeyRef.current}
           count={200}
           origin={{ x: width / 2, y: -10 }}
           fadeOut

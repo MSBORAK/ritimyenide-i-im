@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  InteractionManager,
 } from 'react-native';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -49,6 +50,9 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
     updateDream,
     updateGoal,
     updatePromise,
+    deleteDream,
+    deleteGoal,
+    deletePromise,
     toggleFavoriteDream,
     updateGoalProgress,
     toggleMilestone,
@@ -75,6 +79,10 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
     message: '',
     type: 'error' as 'success' | 'warning' | 'error' | 'info',
   });
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePayload, setDeletePayload] = useState<{ type: 'dreams' | 'goals' | 'promise'; id: string } | null>(null);
+  const hasAddedTestDataRef = useRef(false);
+  const pendingDeleteRef = useRef<{ type: 'dreams' | 'goals' | 'promise'; id: string } | null>(null);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -115,6 +123,40 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
     setAlertConfig(prev => ({ ...prev, visible: false }));
   };
 
+  const handleRequestDelete = () => {
+    if (!selectedItem?.id) return;
+    const payload = { type: activeTab, id: selectedItem.id };
+    pendingDeleteRef.current = payload;
+    setDeletePayload(payload);
+    setShowDetailModal(false);
+    setShowDeleteConfirm(true);
+  };
+
+  const handleConfirmDelete = () => {
+    const payload = pendingDeleteRef.current || deletePayload;
+    if (!payload) return;
+    const { type, id } = payload;
+    pendingDeleteRef.current = null;
+    setShowDeleteConfirm(false);
+    setShowDetailModal(false);
+    setDeletePayload(null);
+    setSelectedItem(null);
+    // Silmeyi animasyon/re-render bittikten sonra yap ki sayfa donmasın
+    InteractionManager.runAfterInteractions(() => {
+      const doDelete = async () => {
+        try {
+          if (type === 'dreams') await deleteDream(id);
+          else if (type === 'goals') await deleteGoal(id);
+          else await deletePromise(id);
+        } catch (e: any) {
+          const message = e?.message || e?.error_description || t('dreams.updateError');
+          showAlert(t('common.error'), message, 'error');
+        }
+      };
+      doDelete();
+    });
+  };
+
   const formatDate = (dateIso?: string) => {
     if (!dateIso) return '';
     try {
@@ -125,11 +167,23 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
     }
   };
 
-  // Test verileri ekle (sadece ilk açılışta)
+  // Veritabanında çeviri anahtarı (dreams.xxx) olarak kaydedilmiş metinleri gösterirken çevir
+  const displayText = (text: string | undefined, keyPrefix = 'dreams.'): string => {
+    if (!text || typeof text !== 'string') return text || '';
+    if (text.startsWith(keyPrefix) && /^dreams\.\w+$/.test(text)) {
+      const translated = t(text);
+      return translated !== text ? translated : text;
+    }
+    return text;
+  };
+
+  // Test verileri ekle (sadece ilk açılışta, loading bittikten sonra tek sefer)
   useEffect(() => {
+    if (!user?.uid || loading || hasAddedTestDataRef.current) return;
+    if (dreams.length > 0 || goals.length > 0 || promises.length > 0) return;
+    hasAddedTestDataRef.current = true;
     const addTestData = async () => {
-      if (user?.uid && dreams.length === 0 && goals.length === 0 && promises.length === 0 && !loading) {
-        try {
+      try {
           // Test Dreams
           await addDream({
             title: "CEO Olmak",
@@ -142,8 +196,8 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
           });
           
           await addDream({
-            title: t('dreams.worldTour'),
-            description: t('dreams.travelWorldDescription'),
+            title: currentLanguage === 'tr' ? 'Dünya Turu' : currentLanguage === 'es' ? 'Tour mundial' : 'World Tour',
+            description: currentLanguage === 'tr' ? 'Dünyayı gez ve farklı kültürleri keşfet' : currentLanguage === 'es' ? 'Viaja por el mundo y descubre culturas' : 'Travel the world and discover different cultures',
             category: "travel",
             emoji: "🌍",
             isFavorite: false,
@@ -195,12 +249,11 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
           console.log('Test data added successfully!');
         } catch (error) {
           console.error('Error adding test data:', error);
+          hasAddedTestDataRef.current = false;
         }
-      }
     };
-
     addTestData();
-  }, [user?.uid, dreams.length, goals.length, promises.length]);
+  }, [user?.uid, loading, dreams.length, goals.length, promises.length]);
 
   const handleSave = async () => {
     if (activeTab === 'promise') {
@@ -340,12 +393,12 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
         </View>
 
         <View style={dynamicStyles.cardContent}>
-          <Text style={dynamicStyles.cardTitle}>{dream.title}</Text>
-          {dream.description && (
+          <Text style={dynamicStyles.cardTitle}>{displayText(dream.title)}</Text>
+          {dream.description ? (
             <Text style={dynamicStyles.cardDescription} numberOfLines={2} ellipsizeMode="tail">
-              {dream.description}
+              {displayText(dream.description)}
             </Text>
-          )}
+          ) : null}
           <Text style={dynamicStyles.cardMeta}>
             {t('dreams.written')} {formatDate(dream.createdAt)}
             {dream.completedAt ? `  •  ${t('dreams.completedLabel')} ${formatDate(dream.completedAt)}` : ''}
@@ -404,12 +457,12 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
         </View>
 
         <View style={dynamicStyles.cardContent}>
-          <Text style={dynamicStyles.cardTitle}>{goal.title}</Text>
-          {goal.description && (
+          <Text style={dynamicStyles.cardTitle}>{displayText(goal.title)}</Text>
+          {goal.description ? (
             <Text style={dynamicStyles.cardDescription} numberOfLines={2} ellipsizeMode="tail">
-              {goal.description}
+              {displayText(goal.description)}
             </Text>
-          )}
+          ) : null}
           <Text style={dynamicStyles.cardMeta}>
             {t('dreams.written')} {formatDate(goal.createdAt)}
             {goal.completedAt ? `  •  ${t('dreams.completedLabel')} ${formatDate(goal.completedAt)}` : ''}
@@ -499,7 +552,7 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
     </TouchableOpacity>
   );
 
-  const dynamicStyles = StyleSheet.create({
+  const dynamicStyles = useMemo(() => StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: currentTheme.colors.background,
@@ -776,7 +829,15 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
       textAlign: 'center',
       lineHeight: 20,
     },
-  });
+  }), [
+    currentTheme.colors.background,
+    currentTheme.colors.primary,
+    currentTheme.colors.text,
+    currentTheme.colors.secondary,
+    currentTheme.colors.border,
+    currentTheme.colors.card,
+    currentTheme.colors.shadow,
+  ]);
 
   return (
     <SafeAreaView style={dynamicStyles.container}>
@@ -1201,26 +1262,29 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
             width: '100%',
             maxHeight: '70%',
           }}>
-            <Text style={{
-              fontSize: 20,
-              fontWeight: 'bold',
-              color: currentTheme.colors.text,
-              marginBottom: 16,
-              textAlign: 'center',
-            }}>
-              {selectedItem?.title || selectedItem?.text}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+              <View style={{ width: 40 }} />
+              <Text style={{
+                flex: 1,
+                fontSize: 20,
+                fontWeight: 'bold',
+                color: currentTheme.colors.text,
+                textAlign: 'center',
+              }}>
+                {activeTab === 'promise' ? selectedItem?.text : displayText(selectedItem?.title)}
+              </Text>
+            </View>
             
-            {selectedItem?.description && (
+            {selectedItem?.description ? (
               <Text style={{
                 fontSize: 16,
                 color: currentTheme.colors.secondary,
                 marginBottom: 20,
                 lineHeight: 24,
               }}>
-                {selectedItem.description}
+                {displayText(selectedItem.description)}
               </Text>
-            )}
+            ) : null}
 
             {/* Why? - only for goals */}
             {activeTab === 'goals' && (selectedItem as Goal)?.why && (
@@ -1356,8 +1420,8 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
                   // Edit modal açılmadan önce form data'yı set et
                   if (selectedItem) {
                     setFormData({
-                      title: selectedItem.title || selectedItem.text || '',
-                      description: selectedItem.description || '',
+                      title: displayText(selectedItem.title) || selectedItem.text || '',
+                      description: displayText(selectedItem.description) || '',
                       promiseText: selectedItem.text || '',
                       why: (selectedItem as Goal)?.why || '',
                     });
@@ -1381,6 +1445,30 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
                 </Text>
               </TouchableOpacity>
             </View>
+
+            <TouchableOpacity
+              onPress={handleRequestDelete}
+              style={{
+                marginTop: 12,
+                paddingVertical: 14,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: currentTheme.colors.danger,
+                backgroundColor: currentTheme.colors.danger + '15',
+              }}
+            >
+              <Ionicons name="trash-outline" size={18} color={currentTheme.colors.danger} style={{ marginRight: 8 }} />
+              <Text style={{
+                fontSize: 15,
+                fontWeight: '600',
+                color: currentTheme.colors.danger,
+              }}>
+                {t('common.delete')}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -1696,6 +1784,31 @@ const DreamsGoalsScreen = React.memo(function DreamsGoalsScreen({ navigation }: 
           style: alertConfig.type === 'error' ? 'danger' : 'primary',
         }}
         onClose={hideAlert}
+      />
+
+      {/* Silme onayı */}
+      <CustomAlert
+        visible={showDeleteConfirm}
+        title={t('dreams.deleteConfirmTitle')}
+        message={t('dreams.confirmDelete')}
+        type="warning"
+        primaryButton={{
+          text: t('common.delete'),
+          onPress: handleConfirmDelete,
+          style: 'danger',
+        }}
+        secondaryButton={{
+          text: t('common.cancel'),
+          onPress: () => {
+            setShowDeleteConfirm(false);
+            setDeletePayload(null);
+          },
+          style: 'secondary',
+        }}
+        onClose={() => {
+          setShowDeleteConfirm(false);
+          setDeletePayload(null);
+        }}
       />
 
       {/* App Tour */}

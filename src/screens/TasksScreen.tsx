@@ -15,10 +15,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTasks } from '../hooks/useTasks';
+import { useDreamsGoals } from '../hooks/useDreamsGoals';
 import { Ionicons } from '@expo/vector-icons';
 import { DailyTask } from '../types';
 import { recordUserActivity } from '../services/userActivityService';
 import { scheduleTaskReminder } from '../services/motivationNotificationService';
+import { suggestTasks, isGeminiAvailable } from '../services/geminiService';
 import { CustomAlert } from '../components/CustomAlert';
 import PomodoroTimer from '../components/PomodoroTimer';
 import { getButtonTextColor } from '../utils/colorUtils';
@@ -45,6 +47,7 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
     getTaskStreak,
     getCategoryById
   } = useTasks(user?.uid);
+  const { goals, dreams } = useDreamsGoals(user?.uid);
 
   const [alertConfig, setAlertConfig] = useState({
     visible: false,
@@ -70,6 +73,9 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
   const [editingTask, setEditingTask] = useState<DailyTask | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'monthly' | 'future'>('daily');
+  const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiFetched, setAiFetched] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -343,6 +349,90 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
     },
     selectedCategoryCount: {
       color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background),
+    },
+    aiSuggestionsCard: {
+      backgroundColor: currentTheme.colors.card,
+      marginHorizontal: 20,
+      marginBottom: 20,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    aiSuggestionsTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: currentTheme.colors.text,
+      marginBottom: 4,
+    },
+    aiSuggestionsSubtitle: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
+      marginBottom: 12,
+    },
+    aiSuggestionsButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      backgroundColor: currentTheme.colors.primary,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+    },
+    aiSuggestionsButtonText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background),
+    },
+    aiSuggestionsLoading: {
+      fontSize: 14,
+      color: currentTheme.colors.secondary,
+      textAlign: 'center',
+      paddingVertical: 12,
+    },
+    aiSuggestionsList: {
+      gap: 8,
+    },
+    aiSuggestionItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: currentTheme.colors.background,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    aiSuggestionText: {
+      flex: 1,
+      fontSize: 14,
+      color: currentTheme.colors.text,
+      marginRight: 12,
+    },
+    aiSuggestionAddBtn: {
+      backgroundColor: currentTheme.colors.primary,
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      borderRadius: 8,
+    },
+    aiSuggestionAddBtnText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background),
+    },
+    aiSuggestionsEmpty: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
+      textAlign: 'center',
+      paddingVertical: 8,
+    },
+    aiSuggestionsUnavailable: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
+      textAlign: 'center',
+      paddingVertical: 12,
     },
     tasksList: {
       paddingHorizontal: 20,
@@ -712,6 +802,39 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
     return option ? option.color : currentTheme.colors.muted;
   };
 
+  const userGoalsForAi = [...(goals?.map(g => g.title) || []), ...(dreams?.map(d => d.title) || [])].filter(Boolean);
+  const fetchAiSuggestions = async () => {
+    if (!isGeminiAvailable() || aiLoading) return;
+    setAiLoading(true);
+    setAiSuggestions([]);
+    try {
+      const suggestions = await suggestTasks(undefined, userGoalsForAi.length > 0 ? userGoalsForAi : undefined);
+      setAiSuggestions(suggestions || []);
+      setAiFetched(true);
+    } catch (e) {
+      console.warn('AI suggestions error:', e);
+      setAiSuggestions([]);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const addSuggestionAsTask = async (suggestion: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    try {
+      await addTask({
+        title: suggestion.trim(),
+        date: today,
+        category: 'personal',
+        emoji: '✨',
+        priority: 'medium',
+      });
+      setAiSuggestions(prev => prev.filter(s => s !== suggestion));
+      await recordUserActivity('task_created');
+    } catch (e) {
+      showAlert(t('common.error'), t('dreams.updateError'), 'error');
+    }
+  };
 
   return (
     <ScrollView style={dynamicStyles.container} showsVerticalScrollIndicator={false}>
@@ -791,7 +914,37 @@ export default function TasksScreen({ navigation }: TasksScreenProps) {
         </View>
       </View>
 
-
+      {/* AI Görev Önerileri - kart her zaman görünsün */}
+      <View style={dynamicStyles.aiSuggestionsCard}>
+        <Text style={dynamicStyles.aiSuggestionsTitle}>{t('tasks.aiSuggestionsTitle')}</Text>
+        <Text style={dynamicStyles.aiSuggestionsSubtitle}>{t('tasks.aiSuggestionsSubtitle')}</Text>
+        {!isGeminiAvailable() ? (
+          <Text style={dynamicStyles.aiSuggestionsUnavailable}>{t('tasks.aiSuggestionsUnavailable')}</Text>
+        ) : !aiFetched && !aiLoading ? (
+          <TouchableOpacity style={dynamicStyles.aiSuggestionsButton} onPress={fetchAiSuggestions}>
+            <Ionicons name="sparkles" size={20} color={currentTheme.colors.background} />
+            <Text style={dynamicStyles.aiSuggestionsButtonText}>{t('tasks.aiSuggestionsGet')}</Text>
+          </TouchableOpacity>
+        ) : aiLoading ? (
+          <Text style={dynamicStyles.aiSuggestionsLoading}>{t('tasks.aiSuggestionsLoading')}</Text>
+        ) : aiSuggestions.length > 0 ? (
+          <View style={dynamicStyles.aiSuggestionsList}>
+            {aiSuggestions.map((suggestion, index) => (
+              <View key={index} style={dynamicStyles.aiSuggestionItem}>
+                <Text style={dynamicStyles.aiSuggestionText} numberOfLines={2}>{suggestion}</Text>
+                <TouchableOpacity
+                  style={dynamicStyles.aiSuggestionAddBtn}
+                  onPress={() => addSuggestionAsTask(suggestion)}
+                >
+                  <Text style={dynamicStyles.aiSuggestionAddBtnText}>{t('tasks.aiSuggestionsAdd')}</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <Text style={dynamicStyles.aiSuggestionsEmpty}>{t('tasks.aiSuggestionsEmpty')}</Text>
+        )}
+      </View>
 
       {/* Tasks List */}
       <View style={dynamicStyles.tasksList}>

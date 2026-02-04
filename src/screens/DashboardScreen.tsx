@@ -2973,7 +2973,35 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
           </View>
         </TouchableOpacity>
 
-        {/* Widget 2: Kompakt Sözler */}
+        {/* Widget 2: Kompakt Mindfulness (Nefes Al) */}
+        <TouchableOpacity
+          style={{
+            backgroundColor: currentTheme.colors.card,
+            width: 160,
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: currentTheme.colors.border,
+            shadowColor: currentTheme.colors.shadow,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.05,
+            shadowRadius: 8,
+            elevation: 2,
+          }}
+          onPress={() => navigation.navigate('Mindfulness' as never)}
+        >
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <Text style={{ fontSize: 24 }}>🌬️</Text>
+          </View>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: currentTheme.colors.text, marginBottom: 4 }}>
+            Nefes Al
+          </Text>
+          <Text style={{ fontSize: 12, color: currentTheme.colors.secondary }}>
+            Kısa bir mola ver
+          </Text>
+        </TouchableOpacity>
+
+        {/* Widget 3: Kompakt Sözler */}
         <TouchableOpacity
           style={{
             backgroundColor: currentTheme.colors.card,
@@ -3005,34 +3033,6 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
             {getActivePromises().length > 0 ? getActivePromises()[0].text : 'Kendine bir söz ver'}
           </Text>
         </TouchableOpacity>
-
-        {/* Widget 3: Kompakt Mindfulness */}
-        <TouchableOpacity
-          style={{
-            backgroundColor: currentTheme.colors.card,
-            width: 160,
-            borderRadius: 20,
-            padding: 16,
-            borderWidth: 1,
-            borderColor: currentTheme.colors.border,
-            shadowColor: currentTheme.colors.shadow,
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.05,
-            shadowRadius: 8,
-            elevation: 2,
-          }}
-          onPress={() => navigation.navigate('Mindfulness' as never)}
-        >
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <Text style={{ fontSize: 24 }}>🌬️</Text>
-          </View>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: currentTheme.colors.text, marginBottom: 4 }}>
-            Nefes Al
-          </Text>
-          <Text style={{ fontSize: 12, color: currentTheme.colors.secondary }}>
-            Kısa bir mola ver
-          </Text>
-        </TouchableOpacity>
       </ScrollView>
 
       {/* Mini Stats: Streak */}
@@ -3041,64 +3041,6 @@ const DashboardScreen = React.memo(function DashboardScreen({ navigation }: Dash
           🌱 {userStats.currentStreak} gündür buradasın
         </Text>
       </View>
-      {getActivePromises().length > 0 && (
-        <Animated.View
-          style={{
-            opacity: fadeAnims.insights,
-            transform: [{
-              scale: fadeAnims.insights.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.95, 1],
-              })
-            }]
-          }}
-        >
-          <TouchableOpacity
-            style={dynamicStyles.promisesCard}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              navigation.navigate('DreamsGoals');
-            }}
-            activeOpacity={0.8}
-          >
-            <View style={dynamicStyles.promisesHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                <Text style={dynamicStyles.promisesIcon}>💫</Text>
-                <Text style={dynamicStyles.promisesTitle}>
-                  {t('dashboard.myPromises') || 'Kendine Verdiğin Sözler'}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={currentTheme.colors.secondary} />
-            </View>
-
-            {getActivePromises().slice(0, 2).map((promise) => (
-              <View key={promise.id} style={dynamicStyles.promiseItem}>
-                <Text style={dynamicStyles.promiseEmoji}>{promise.emoji}</Text>
-                <Text style={dynamicStyles.promiseText}>{promise.text}</Text>
-              </View>
-            ))}
-
-            {getActivePromises().length > 2 && (
-              <Text style={[dynamicStyles.promisesButtonText, { marginTop: 8, textAlign: 'center' }]}>
-                +{getActivePromises().length - 2} {t('dashboard.morePromises') || 'daha fazla söz'}
-              </Text>
-            )}
-
-            <TouchableOpacity
-              style={dynamicStyles.promisesButton}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                navigation.navigate('DreamsGoals');
-              }}
-              activeOpacity={0.8}
-            >
-              <Text style={dynamicStyles.promisesButtonText}>
-                {t('dashboard.seeAllPromises') || 'Tüm Sözleri Gör'} 💫
-              </Text>
-            </TouchableOpacity>
-          </TouchableOpacity>
-        </Animated.View>
-      )}
 
 
 

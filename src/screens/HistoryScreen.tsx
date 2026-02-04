@@ -76,11 +76,13 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
   };
 
   const filteredEntries = entries.filter(entry => {
-    const matchesSearch = entry.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         entry.content.toLowerCase().includes(searchQuery.toLowerCase());
+    const q = searchQuery.trim().toLowerCase();
+    const formattedDate = new Date(entry.date).toLocaleDateString(locale);
+    const dateStr = entry.date; // YYYY-MM-DD
+    const matchesDate = !q || formattedDate.toLowerCase().includes(q) || dateStr.replace(/-/g, '').includes(q.replace(/[.\s]/g, ''));
+    const matchesSearch = !q || matchesDate || entry.title.toLowerCase().includes(q) || entry.content.toLowerCase().includes(q);
     const matchesMood = selectedMood === null || entry.mood === selectedMood;
     const matchesTag = selectedTag === null || entry.tags.includes(selectedTag);
-    
     return matchesSearch && matchesMood && matchesTag;
   });
 
@@ -217,54 +219,54 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
     },
     entryCard: {
       marginHorizontal: 20,
-      marginBottom: 16,
-      borderRadius: 20,
-      shadowColor: currentTheme.colors.primary,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.18,
-      shadowRadius: 16,
-      elevation: 8,
-      transform: [{ translateY: -2 }],
+      marginBottom: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.06,
+      shadowRadius: 6,
+      elevation: 3,
     },
     entryCardGradient: {
-      borderRadius: 20,
-      padding: 20,
+      borderRadius: 12,
+      padding: 12,
     },
     entryHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'flex-start',
-      marginBottom: 12,
+      marginBottom: 6,
     },
     entryTitle: {
-      fontSize: 18,
+      fontSize: 15,
       fontWeight: '600',
       color: currentTheme.colors.text,
       flex: 1,
     },
     moodContainer: {
-      marginLeft: 12,
+      marginLeft: 8,
     },
     moodEmoji: {
-      fontSize: 24,
+      fontSize: 18,
     },
     entryContent: {
-      fontSize: 14,
+      fontSize: 13,
       color: currentTheme.colors.text,
       opacity: 0.9,
-      lineHeight: 20,
-      marginBottom: 12,
+      lineHeight: 18,
+      marginBottom: 8,
     },
     entryMeta: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: 12,
+      marginBottom: 0,
     },
     entryDate: {
-      fontSize: 12,
-      color: currentTheme.colors.text,
-      opacity: 0.7,
+      fontSize: 11,
+      color: currentTheme.colors.secondary,
     },
     tagsContainer: {
       flexDirection: 'row',
@@ -273,18 +275,18 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
     },
     tag: {
       backgroundColor: currentTheme.colors.primary,
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
+      paddingHorizontal: 6,
+      paddingVertical: 3,
+      borderRadius: 8,
       alignItems: 'center',
       justifyContent: 'center',
     },
     tagText: {
-      fontSize: 12,
+      fontSize: 11,
       color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background),
       fontWeight: '500',
       textAlign: 'center',
-      lineHeight: 16,
+      lineHeight: 14,
     },
     moreTags: {
       fontSize: 12,
@@ -299,14 +301,14 @@ export default function HistoryScreen({ navigation }: HistoryScreenProps) {
     },
     questionsCount: {
       backgroundColor: isLightBg ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.18)',
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 12,
+      paddingHorizontal: 6,
+      paddingVertical: 3,
+      borderRadius: 8,
       borderWidth: 1,
       borderColor: isLightBg ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.28)',
     },
     questionsCountText: {
-      fontSize: 11,
+      fontSize: 10,
       color: isLightBg ? (currentTheme.colors.text) : '#FFFFFF',
       fontWeight: '600',
     },

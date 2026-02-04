@@ -91,6 +91,34 @@ export const getOrCreateDailyReward = async (
       .single();
 
     if (insertError) {
+      // Aynı gün zaten kayıt varsa (race / çift tıklama) mevcut kaydı getir
+      if (insertError.code === '23505') {
+        const { data: existing } = await supabase
+          .from('daily_rewards')
+          .select('*')
+          .eq('user_id', userId)
+          .eq('reward_date', today)
+          .single();
+        if (existing) {
+          let parsedContent = existing.content;
+          let title = '';
+          let rarity = 'common';
+          try {
+            const jsonContent = JSON.parse(existing.content);
+            if (typeof jsonContent === 'object') {
+              parsedContent = jsonContent.content;
+              title = jsonContent.title;
+              rarity = jsonContent.rarity || 'common';
+            }
+          } catch (_e) {}
+          return {
+            ...existing,
+            content: parsedContent,
+            title,
+            rarity
+          };
+        }
+      }
       console.error('Error creating daily reward:', insertError);
       // Fallback: DB'ye kaydedilemese bile kullanıcıya kartı göster (local only)
       return {

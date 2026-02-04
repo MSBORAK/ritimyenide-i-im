@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -24,7 +25,7 @@ import { DailyReward } from '../services/dailyRewardService';
 
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width - 40;
-const CARD_HEIGHT = 200;
+const CARD_HEIGHT = 260;
 
 interface DailyCardProps {
   reward: DailyReward | null;
@@ -173,11 +174,16 @@ export const DailyCard: React.FC<DailyCardProps> = ({ reward, loading, onOpen })
               )}
             </View>
 
-            <Text style={styles.title}>{reward?.title || 'Günün Mesajı'}</Text>
-            
-            <Text style={styles.content}>
-              {reward?.content || 'İçerik yükleniyor...'}
-            </Text>
+            <ScrollView
+              style={styles.scrollContent}
+              contentContainerStyle={styles.scrollContentContainer}
+              showsVerticalScrollIndicator={false}
+            >
+              <Text style={styles.title}>{reward?.title || 'Günün Mesajı'}</Text>
+              <Text style={styles.content}>
+                {reward?.content || 'İçerik yükleniyor...'}
+              </Text>
+            </ScrollView>
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>Yarın tekrar gel ✨</Text>
@@ -244,8 +250,15 @@ const styles = StyleSheet.create({
   contentContainer: {
     flex: 1,
     padding: 24,
+    paddingBottom: 16,
+  },
+  scrollContent: {
+    flex: 1,
+  },
+  scrollContentContainer: {
+    flexGrow: 1,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingVertical: 4,
   },
   headerRow: {
     flexDirection: 'row',
@@ -268,20 +281,20 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   title: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '800',
     color: '#FFF',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
     textShadowColor: 'rgba(0,0,0,0.1)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
   content: {
-    fontSize: 16,
+    fontSize: 15,
     color: '#FFF',
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 22,
     fontWeight: '500',
   },
   footer: {

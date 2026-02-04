@@ -513,6 +513,7 @@ export default function StatisticsScreen({ navigation }: StatisticsScreenProps) 
     // Life Map Card
     lifeMapCard: {
       marginHorizontal: 20,
+      marginTop: 16,
       marginBottom: 16,
       borderRadius: 28,
       shadowColor: '#F59E0B',
@@ -1830,26 +1831,6 @@ export default function StatisticsScreen({ navigation }: StatisticsScreenProps) 
         contentContainerStyle={{ paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <Animated.View
-          style={[
-            dynamicStyles.header,
-            {
-              opacity: fadeAnims.header,
-              transform: [
-                { translateY: fadeAnims.header.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [20, 0]
-                })},
-                { scale: scaleAnims.header }
-              ]
-            }
-          ]}
-        >
-          <Text style={dynamicStyles.title}>🗺️ {t('statistics.myJourney')}</Text>
-          <Text style={dynamicStyles.titleSubtitle}>{t('statistics.yourLifeMap')}</Text>
-        </Animated.View>
-
         {/* Yaşam Haritası */}
         <Animated.View
             style={[
@@ -1897,7 +1878,7 @@ export default function StatisticsScreen({ navigation }: StatisticsScreenProps) 
                   activeOpacity={0.7}
                 >
                   <Text style={[dynamicStyles.tabText, activeTab === 'stats' && dynamicStyles.activeTabText]}>
-                    📊 {t('statistics.statisticsLabel')}
+                    📊 {t('statistics.summaryLabel')}
             </Text>
           </TouchableOpacity>
           
@@ -1931,95 +1912,18 @@ export default function StatisticsScreen({ navigation }: StatisticsScreenProps) 
               >
               {activeTab === 'stats' && (
                 <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
-
-                  {/* Simple Mood Progress Bar */}
                   <View style={{
-                    backgroundColor: currentTheme.colors.card,
-                    borderRadius: 16,
-                    padding: 20,
-                    marginBottom: 16,
-                    shadowColor: currentTheme.colors.shadow,
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: 0.1,
-                    shadowRadius: 4,
-                    elevation: 3,
+                    paddingVertical: 16,
+                    paddingHorizontal: 8,
                   }}>
-                    <Text style={dynamicStyles.chartTitle}>📈 {t('statistics.moodTrendTitle')}</Text>
-                    <View style={{
-                      marginTop: 20,
+                    <Text style={{
+                      fontSize: 14,
+                      color: currentTheme.colors.muted,
+                      textAlign: 'center',
                     }}>
-                      <View style={{
-                        height: 8,
-                        backgroundColor: currentTheme.colors.background,
-                        borderRadius: 4,
-                        marginBottom: 16,
-                      }}>
-                        {moodData.map((mood, index) => (
-                    <View 
-                            key={index}
-                            style={{
-                              position: 'absolute',
-                              left: index === 0 ? 0 : `${(index * 33.33)}%`,
-                              width: `${mood.percentage}%`,
-                              height: 8,
-                              backgroundColor: mood.color,
-                              borderRadius: 4,
-                            }}
-                          />
-                ))}
-              </View>
-                      <View style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                      }}>
-                        {moodData.map((mood, index) => (
-                          <Text key={index} style={{
-                            fontSize: 16,
-                            color: currentTheme.colors.text,
-                          }}>{mood.emoji}</Text>
-                        ))}
-            </View>
-              </View>
-              </View>
-
-                  {/* Mood Summary */}
-                  <View style={{
-                    backgroundColor: currentTheme.colors.card,
-                    borderRadius: 16,
-                    padding: 20,
-                    marginBottom: 16,
-                    shadowColor: currentTheme.colors.shadow,
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: 0.1,
-                    shadowRadius: 4,
-                    elevation: 3,
-                  }}>
-                    <Text style={dynamicStyles.chartTitle}>📋 {t('statistics.moodSummary')}</Text>
-                    <View style={{
-                      marginTop: 20,
-                    }}>
-                      {moodData.map((mood, index) => (
-                        <View key={index} style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          marginBottom: 12,
-                        }}>
-                          <View style={{
-                            width: 12,
-                            height: 12,
-                            borderRadius: 6,
-                            backgroundColor: mood.color,
-                            marginRight: 12,
-                          }} />
-                          <Text style={{
-                            fontSize: 16,
-                            color: currentTheme.colors.text,
-                            flex: 1,
-                          }}>{mood.emoji} {mood.percentage}%</Text>
-              </View>
-                      ))}
-            </View>
-          </View>
+                      👇 {t('statistics.summaryScrollHint')}
+                    </Text>
+                  </View>
                 </ScrollView>
               )}
 

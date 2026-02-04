@@ -1116,21 +1116,21 @@ export const sendStreakNotification = async (days: number): Promise<void> => {
 
   if (days === 3) {
     title = userLanguage === 'en' ? 'Amazing! 🎉' : 'Harikasın! 🎉';
-    body = userLanguage === 'en' ? '3 day streak! Keep it up' : '3 günlük streak! Devam et böyle';
+    body = userLanguage === 'en' ? '3 days in a row you took time for yourself! Keep it up' : '3 gün üst üste kendine zaman ayırdın! Devam et böyle';
   } else if (days === 7) {
     title = userLanguage === 'en' ? 'Incredible! 🔥' : 'İnanılmaz! 🔥';
-    body = userLanguage === 'en' ? '7 day streak! I\'m proud of you' : '7 günlük streak! Kendine hayranım';
+    body = userLanguage === 'en' ? '7 days in a row! I\'m proud of you' : '7 gün üst üste kendine zaman ayırdın! Kendine hayranım';
   } else if (days === 14) {
     title = userLanguage === 'en' ? 'Legendary! 💎' : 'Efsanesin! 💎';
-    body = userLanguage === 'en' ? '14 day streak! This is a lifestyle now' : '14 günlük streak! Bu bir yaşam biçimi artık';
+    body = userLanguage === 'en' ? '14 days in a row! This is a lifestyle now' : '14 gün üst üste kendine zaman ayırdın! Bu bir yaşam biçimi artık';
   } else if (days === 30) {
     title = userLanguage === 'en' ? 'Proud! 👑' : 'Gurur duyuyorum! 👑';
-    body = userLanguage === 'en' ? '30 day streak! You\'ve made it a habit' : '30 günlük streak! Alışkanlık haline getirmişsin';
+    body = userLanguage === 'en' ? '30 days in a row! You\'ve made it a habit' : '30 gün üst üste kendine zaman ayırdın! Alışkanlık haline getirmişsin';
   } else if (days % 10 === 0) {
     title = `${days} ${userLanguage === 'en' ? 'Days!' : 'Gün!'} 🌟`;
     body = userLanguage === 'en' 
-      ? `${days} day streak! Amazing!` 
-      : `${days} günlük streak! Muhteşemsin!`;
+      ? `${days} days in a row! Amazing!` 
+      : `${days} gün üst üste kendine zaman ayırdın! Muhteşemsin!`;
   }
 
   if (title) {

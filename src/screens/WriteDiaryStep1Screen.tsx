@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,11 +7,15 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Modal,
 } from 'react-native';
+import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useDiary } from '../hooks/useDiary';
 import { Ionicons } from '@expo/vector-icons';
 import { getButtonTextColor } from '../utils/colorUtils';
+import { DiaryEntry } from '../types';
 
 interface WriteDiaryStep1ScreenProps {
   navigation: any;
@@ -19,10 +23,23 @@ interface WriteDiaryStep1ScreenProps {
 }
 
 export default function WriteDiaryStep1Screen({ navigation, route }: WriteDiaryStep1ScreenProps) {
+  const { user } = useAuth();
   const { currentTheme } = useTheme();
   const { t } = useLanguage();
+  const { entries } = useDiary(user?.uid);
   const [title, setTitle] = useState('');
   const [mood, setMood] = useState<number | null>(null);
+  const [showAlreadyWroteAlert, setShowAlreadyWroteAlert] = useState(false);
+  const [existingEntryToEdit, setExistingEntryToEdit] = useState<DiaryEntry | null>(null);
+
+  useEffect(() => {
+    const today = new Date().toISOString().split('T')[0];
+    const existing = entries.find(e => e.date === today);
+    if (existing) {
+      setExistingEntryToEdit(existing);
+      setShowAlreadyWroteAlert(true);
+    }
+  }, [entries]);
 
   const moodOptions = [
     { emoji: '😔', label: t('mood.sad'), value: 1 },
@@ -159,6 +176,85 @@ export default function WriteDiaryStep1Screen({ navigation, route }: WriteDiaryS
       color: currentTheme.colors.secondary,
       fontWeight: '500',
     },
+    minimalAlertOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    minimalAlertCard: {
+      backgroundColor: currentTheme.colors.card,
+      borderRadius: 14,
+      padding: 18,
+      width: '100%',
+      maxWidth: 320,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    minimalAlertTitle: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: currentTheme.colors.text,
+      marginBottom: 8,
+    },
+    minimalAlertMessage: {
+      fontSize: 14,
+      color: currentTheme.colors.secondary,
+      lineHeight: 20,
+      marginBottom: 18,
+    },
+    minimalAlertButtons: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    minimalAlertBtn: {
+      flex: 1,
+      paddingVertical: 10,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    minimalAlertBtnSecondary: {
+      backgroundColor: 'transparent',
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    minimalAlertBtnPrimary: {
+      backgroundColor: currentTheme.colors.primary,
+    },
+    minimalAlertBtnText: {
+      fontSize: 14,
+      fontWeight: '600',
+    },
+    infoBox: {
+      backgroundColor: currentTheme.colors.card,
+      borderRadius: 10,
+      padding: 10,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    infoBoxHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 6,
+    },
+    infoBoxIcon: {
+      marginRight: 6,
+    },
+    infoBoxTitle: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: currentTheme.colors.text,
+    },
+    infoBoxBullet: {
+      fontSize: 12,
+      color: currentTheme.colors.secondary,
+      marginBottom: 4,
+      paddingLeft: 2,
+      lineHeight: 18,
+    },
   });
 
   const handleNext = () => {
@@ -210,6 +306,17 @@ export default function WriteDiaryStep1Screen({ navigation, route }: WriteDiaryS
           {t('mood.chooseTitleAndMood')}
         </Text>
 
+        {/* Bilgilendirme */}
+        <View style={dynamicStyles.infoBox}>
+          <View style={dynamicStyles.infoBoxHeader}>
+            <Ionicons name="information-circle" size={22} color={currentTheme.colors.primary} style={dynamicStyles.infoBoxIcon} />
+            <Text style={dynamicStyles.infoBoxTitle}>{t('mood.diaryWritingInfo').replace('ℹ️ ', '')}</Text>
+          </View>
+          <Text style={dynamicStyles.infoBoxBullet}>• {t('mood.oneEntryPerDay')}</Text>
+          <Text style={dynamicStyles.infoBoxBullet}>• {t('mood.editingAllowed')}</Text>
+          <Text style={[dynamicStyles.infoBoxBullet, { marginBottom: 0 }]}>• {t('mood.oneAnalysisPerDay')}</Text>
+        </View>
+
         {/* Title Input */}
         <View style={dynamicStyles.inputContainer}>
           <Text style={dynamicStyles.label}>{t('mood.title')}</Text>
@@ -252,6 +359,70 @@ export default function WriteDiaryStep1Screen({ navigation, route }: WriteDiaryS
           </View>
         </View>
       </View>
+
+      <Modal
+        visible={showAlreadyWroteAlert}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          setShowAlreadyWroteAlert(false);
+          setExistingEntryToEdit(null);
+          navigation.goBack();
+        }}
+      >
+        <TouchableOpacity
+          style={dynamicStyles.minimalAlertOverlay}
+          activeOpacity={1}
+          onPress={() => {
+            setShowAlreadyWroteAlert(false);
+            setExistingEntryToEdit(null);
+            navigation.goBack();
+          }}
+        >
+          <TouchableOpacity
+            activeOpacity={1}
+            style={dynamicStyles.minimalAlertCard}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <Text style={dynamicStyles.minimalAlertTitle}>{t('diary.newDiary')}</Text>
+            <Text style={dynamicStyles.minimalAlertMessage}>{t('diary.alreadyWroteToday')}</Text>
+            <View style={dynamicStyles.minimalAlertButtons}>
+              <TouchableOpacity
+                style={[dynamicStyles.minimalAlertBtn, dynamicStyles.minimalAlertBtnSecondary]}
+                onPress={() => {
+                  setShowAlreadyWroteAlert(false);
+                  setExistingEntryToEdit(null);
+                  navigation.goBack();
+                }}
+              >
+                <Text style={[dynamicStyles.minimalAlertBtnText, { color: currentTheme.colors.text }]}>
+                  {t('common.cancel')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[dynamicStyles.minimalAlertBtn, dynamicStyles.minimalAlertBtnPrimary]}
+                onPress={() => {
+                  const entry = existingEntryToEdit;
+                  setShowAlreadyWroteAlert(false);
+                  setExistingEntryToEdit(null);
+                  if (entry) {
+                    navigation.replace('WriteDiaryStep3', {
+                      title: entry.title,
+                      mood: entry.mood,
+                      answers: entry.answers || {},
+                      freeWriting: entry.freeWriting || entry.content || '',
+                    });
+                  }
+                }}
+              >
+                <Text style={[dynamicStyles.minimalAlertBtnText, { color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background) }]}>
+                  {t('diary.edit')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }

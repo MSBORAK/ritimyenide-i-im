@@ -20,7 +20,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTasks } from '../hooks/useTasks';
+import { useDreamsGoals } from '../hooks/useDreamsGoals';
 import { useReminders } from '../hooks/useReminders';
+import { suggestTasks, isGeminiAvailable } from '../services/geminiService';
 import { useAchievements } from '../hooks/useAchievements';
 import * as Haptics from 'expo-haptics';
 import { soundService } from '../services/soundService';
@@ -34,6 +36,9 @@ import { CustomAlert } from '../components/CustomAlert';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width: screenWidth } = Dimensions.get('window');
+
+const AI_SUGGESTIONS_LAST_DATE_KEY = 'aiSuggestionsLastDate';
+const AI_SUGGESTIONS_CACHE_KEY = 'aiSuggestionsCache';
 
 // CRITICAL FIX: Component for timer display values
 // This prevents timer updates from re-rendering the entire Tasks screen
@@ -190,12 +195,12 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     getTodayTasks,
     getTodayCompletedCount,
   } = useTasks(user?.uid);
+  const { goals, dreams } = useDreamsGoals(user?.uid);
   
   const { 
     reminders,
     loading: remindersLoading,
     addReminder,
-    getTodayReminders,
     deleteReminder,
   } = useReminders(user?.uid);
   
@@ -203,7 +208,6 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
 
   // State
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'monthly' | 'future' | 'all'>('daily');
-  const [showReminders, setShowReminders] = useState(true);
   const [fadeAnim] = useState(new Animated.Value(1));
   const [toggleAnim] = useState(new Animated.Value(0)); // Toggle animation
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -216,9 +220,35 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     showFocusMode,
   } = useTimerControl();
   
+  // Filtre menüsü (Haftalık / Aylık / Gelecek)
+  const [showFilterMenu, setShowFilterMenu] = useState(false);
+  // AI suggestions state (günde bir kez hakkı – önbellek ile)
+  const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiFetched, setAiFetched] = useState(false);
+  const [aiCardExpanded, setAiCardExpanded] = useState(false);
+  const [aiQuotaUsedToday, setAiQuotaUsedToday] = useState(false);
+
+  useEffect(() => {
+    const loadTodayCache = async () => {
+      try {
+        const today = new Date().toISOString().split('T')[0];
+        const lastDate = await AsyncStorage.getItem(AI_SUGGESTIONS_LAST_DATE_KEY);
+        if (lastDate !== today) return;
+        const cached = await AsyncStorage.getItem(AI_SUGGESTIONS_CACHE_KEY);
+        if (!cached) return;
+        const { date, suggestions } = JSON.parse(cached);
+        if (date === today && Array.isArray(suggestions) && suggestions.length > 0) {
+          setAiSuggestions(suggestions);
+          setAiFetched(true);
+        }
+      } catch (_) { /* ignore */ }
+    };
+    loadTodayCache();
+  }, []);
+
   // Modal states
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
-  const [showAddReminderModal, setShowAddReminderModal] = useState(false);
   const [showReminderSuccessModal, setShowReminderSuccessModal] = useState(false);
   const [reminderSuccessData, setReminderSuccessData] = useState<{ title: string; time: string; repeatText: string } | null>(null);
   
@@ -229,7 +259,9 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
   const [taskEstimatedTime, setTaskEstimatedTime] = useState('15');
   const [taskDate, setTaskDate] = useState(new Date().toISOString().split('T')[0]);
   const [taskTime, setTaskTime] = useState('09:00');
-  const [taskHasReminder, setTaskHasReminder] = useState(false); // Görev için hatırlatıcı ekle
+  const [taskHasReminder, setTaskHasReminder] = useState(false); // Görev eklerken hatırlatıcı ekle (Reminders sayfası ayrı)
+  const [showDeleteTaskConfirm, setShowDeleteTaskConfirm] = useState(false);
+  const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   
   // Toggle animasyonunu taskHasReminder'a göre güncelle
   useEffect(() => {
@@ -243,13 +275,6 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taskHasReminder]);
   
-  // Reminder form states
-  const [reminderTitle, setReminderTitle] = useState('');
-  const [reminderType, setReminderType] = useState<'daily' | 'dateRange'>('daily'); // Günlük veya tarih aralığı
-  const [reminderTime, setReminderTime] = useState('09:00');
-  const [reminderStartDate, setReminderStartDate] = useState(new Date().toISOString().split('T')[0]);
-  const [reminderEndDate, setReminderEndDate] = useState(new Date().toISOString().split('T')[0]);
-
   // CRITICAL FIX: Use memoized functions from useTasks hook
   // getTodayTasks and getTodayCompletedCount are now stable references (useCallback)
   const todayTasks = useMemo(() => getTodayTasks(), [getTodayTasks]);
@@ -257,12 +282,6 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
   const completionRate = useMemo(() => {
     return todayTasks.length > 0 ? Math.round((completedCount / todayTasks.length) * 100) : 0;
   }, [todayTasks.length, completedCount]);
-  const todayReminders = useMemo(() => getTodayReminders(), [reminders]);
-  // Hatırlatıcılar kısmında sadece gerçek hatırlatıcıları göster (görev hatırlatıcıları hariç)
-  const upcomingReminders = useMemo(() => {
-    return reminders.filter(r => r.isActive && !r.isTaskReminder);
-  }, [reminders]);
-
   // Animation for tab switching
   const animateTabSwitch = () => {
     Animated.sequence([
@@ -283,6 +302,26 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     animateTabSwitch();
     setActiveTab(tab);
   };
+
+  const userGoalsForAi = useMemo(() => 
+    [...(goals?.map(g => g.title) || []), ...(dreams?.map(d => d.title) || [])].filter(Boolean),
+    [goals, dreams]
+  );
+  const addSuggestionAsTask = useCallback(async (suggestion: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    try {
+      await addTask({
+        title: suggestion.trim(),
+        date: today,
+        category: 'personal',
+        emoji: '✨',
+        priority: 'medium',
+      });
+      setAiSuggestions(prev => prev.filter(s => s !== suggestion));
+    } catch (e) {
+      Alert.alert(t('common.error'), t('dreams.updateError'));
+    }
+  }, [addTask, t]);
 
   const handleTaskComplete = async (taskId: string) => {
     try {
@@ -332,23 +371,31 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     }
   };
 
+  const handleDeleteTask = (taskId: string) => {
+    setDeleteTaskId(taskId);
+    setShowDeleteTaskConfirm(true);
+  };
+
+  const handleConfirmDeleteTask = async () => {
+    if (!deleteTaskId) return;
+    try {
+      const linkedReminder = reminders.find(r => r.linkedTaskId === deleteTaskId);
+      if (linkedReminder) await deleteReminder(linkedReminder.id);
+      await deleteTask(deleteTaskId);
+      if (selectedTaskId === deleteTaskId) setSelectedTaskId(null);
+      setShowDeleteTaskConfirm(false);
+      setDeleteTaskId(null);
+    } catch (e) {
+      setShowDeleteTaskConfirm(false);
+      setDeleteTaskId(null);
+      Alert.alert(t('common.error'), (e as Error)?.message || t('dreams.updateError'));
+    }
+  };
+
   const handleAddTask = () => {
     setTaskHasReminder(false);
     toggleAnim.setValue(0);
     setShowAddTaskModal(true);
-  };
-
-  const handleAddReminder = () => {
-    // FocusMode açıksa önce kapat
-    if (showFocusMode) {
-      setShowFocusMode(false);
-      // Kısa bir gecikme ile modal'ı aç (modal kapanma animasyonu için)
-      setTimeout(() => {
-        setShowAddReminderModal(true);
-      }, 300);
-    } else {
-      setShowAddReminderModal(true);
-    }
   };
 
   const handleSaveTask = async () => {
@@ -507,216 +554,6 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     }
   };
 
-  const handleSaveReminder = async () => {
-    if (!reminderTitle.trim()) {
-      console.log('Reminder title is empty');
-      return;
-    }
-    
-    // FocusMode açıksa önce kapat
-    if (showFocusMode) {
-      setShowFocusMode(false);
-      // Kısa bir gecikme ile devam et (modal kapanma animasyonu için)
-      await new Promise(resolve => setTimeout(resolve, 300));
-    }
-    
-    const today = new Date().toISOString().split('T')[0];
-    
-    // Basit mantık: Günlük veya Tarih aralığı
-    let reminderTypeValue: 'today' | 'scheduled' = 'today';
-    let repeatType: 'once' | 'hourly' | 'daily' | 'weekly' | 'monthly' = 'daily';
-    let startDate: string | undefined = undefined;
-    let endDate: string | undefined = undefined;
-    
-    if (reminderType === 'daily') {
-      // Günlük hatırlatıcı - her gün aynı saatte
-      reminderTypeValue = 'today';
-      repeatType = 'daily';
-      startDate = undefined; // Başlangıç yok, sürekli
-      endDate = undefined; // Bitiş yok, sürekli
-    } else if (reminderType === 'dateRange') {
-      // Tarih aralığı hatırlatıcı - başlangıç ve bitiş tarihi arasında her gün
-      if (!reminderStartDate || !reminderEndDate) {
-        console.error('Başlangıç ve bitiş tarihi gerekli');
-        return;
-      }
-      if (reminderEndDate < reminderStartDate) {
-        console.error('Bitiş tarihi başlangıç tarihinden önce olamaz');
-        return;
-      }
-      
-      reminderTypeValue = reminderStartDate > today ? 'scheduled' : 'today';
-      repeatType = 'daily';
-      startDate = reminderStartDate;
-      endDate = reminderEndDate;
-    }
-    
-    console.log('Saving reminder:', {
-      title: reminderTitle.trim(),
-      time: reminderTime,
-      reminderType: reminderType,
-      startDate: startDate,
-      endDate: endDate,
-      repeatType: repeatType,
-    });
-    
-    try {
-      const newReminder = await addReminder({
-        title: reminderTitle.trim(),
-        time: reminderTime,
-        date: startDate, // Başlangıç tarihi (tarih aralığı için)
-        emoji: '🔔',
-        isActive: true,
-        category: 'general',
-        priority: 'medium',
-        repeatType: repeatType,
-        reminderType: reminderTypeValue,
-        // Tarih aralığı için bitiş tarihini description'a veya custom field'a kaydedebiliriz
-        description: endDate ? `Bitiş: ${endDate}` : undefined,
-      });
-      
-      console.log('Reminder saved successfully:', newReminder);
-      
-      // Bildirim planla (sadece aktifse)
-      if (newReminder.isActive) {
-        try {
-          // Önce bildirim izinlerini kontrol et ve iste
-          const { requestNotificationPermissions } = await import('../services/notificationService');
-          const hasPermission = await requestNotificationPermissions();
-          
-          if (!hasPermission) {
-            // İzin yoksa kullanıcıyı uyar
-            Alert.alert(
-              currentLanguage === 'tr' ? '⚠️ Bildirim İzni Gerekli' : '⚠️ Notification Permission Required',
-              currentLanguage === 'tr' 
-                ? 'Hatırlatıcı bildirimlerini almak için bildirim izni vermeniz gerekiyor. Ayarlar > Rhythm > Bildirimler bölümünden izin verebilirsiniz.'
-                : 'You need to grant notification permission to receive reminder notifications. You can enable it in Settings > Rhythm > Notifications.',
-              [
-                { text: currentLanguage === 'tr' ? 'Tamam' : 'OK' }
-              ]
-            );
-          } else {
-            // İzin varsa bildirimi planla
-            const { scheduleReminderNotification, sendLocalNotification } = await import('../services/notificationService');
-            
-            // Bildirimi planla - emoji'yi başlığa ekleme, notificationService'te ekleniyor
-            const notificationId = await scheduleReminderNotification(
-              newReminder.id,
-              newReminder.title, // Emoji ekleme, notificationService'te ekleniyor
-              newReminder.description || 'Hatırlatıcı zamanı!',
-              newReminder.time,
-              newReminder.repeatType,
-              newReminder.category,
-              newReminder.date,
-              newReminder.repeatDays
-            );
-            console.log('✅ Reminder notification scheduled with ID:', notificationId);
-            
-            // Test için: Eğer saat geçmişse veya çok yakınsa, hemen bir test bildirimi gönder
-            const [testHour, testMinute] = newReminder.time.split(':').map(Number);
-            const testTime = new Date();
-            testTime.setHours(testHour, testMinute, 0, 0);
-            const now = new Date();
-            const timeDiff = testTime.getTime() - now.getTime();
-            
-            // Eğer bildirim 2 dakikadan fazla sonraysa, test bildirimi gönder
-            if (timeDiff > 2 * 60 * 1000) {
-              // Test bildirimi gönder (kullanıcıya bildirimin çalıştığını göster)
-              await sendLocalNotification(
-                currentLanguage === 'tr' ? '🔔 Hatırlatıcı Planlandı' : '🔔 Reminder Scheduled',
-                currentLanguage === 'tr' 
-                  ? `${newReminder.title} - ${newReminder.time} saatinde bildirim gelecek`
-                  : `${newReminder.title} - You'll receive a notification at ${newReminder.time}`,
-                'default'
-              );
-            }
-            
-            // İlk hatırlatıcı kontrolü - sadece ilk kez göster
-            const hasSeenReminderSuccess = await AsyncStorage.getItem('hasSeenReminderSuccess');
-            
-            if (!hasSeenReminderSuccess) {
-              // İlk hatırlatıcı - başarı modalını göster
-              const timeDisplay = newReminder.time || '09:00';
-              const repeatText = newReminder.repeatType === 'daily' 
-                ? (currentLanguage === 'tr' ? 'her gün' : 'daily')
-                : newReminder.repeatType === 'weekly'
-                ? (currentLanguage === 'tr' ? 'haftalık' : 'weekly')
-                : newReminder.repeatType === 'once'
-                ? (currentLanguage === 'tr' ? 'bir kez' : 'once')
-                : newReminder.repeatType;
-              
-              setReminderSuccessData({
-                title: newReminder.title,
-                time: timeDisplay,
-                repeatText: repeatText,
-              });
-              
-              // Bir daha gösterme - modal açılmadan önce kaydet
-              await AsyncStorage.setItem('hasSeenReminderSuccess', 'true');
-              
-              // Kısa bir gecikme ile modal'ı göster (render için)
-              setTimeout(() => {
-                setShowReminderSuccessModal(true);
-              }, 100);
-            }
-            
-            // Toast veya alert göster
-            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            await soundService.playSuccess();
-          }
-        } catch (notifError: any) {
-          console.error('❌ Error scheduling reminder notification:', notifError);
-          console.error('❌ Error details:', {
-            message: notifError?.message,
-            code: notifError?.code,
-            stack: notifError?.stack,
-            reminderId: newReminder.id,
-            time: newReminder.time,
-            repeatType: newReminder.repeatType,
-          });
-          
-          // Hata mesajı göster - daha detaylı
-          let errorMessage = '';
-          const errorMsg = notifError?.message || '';
-          
-          if (errorMsg.includes('permission') || errorMsg.includes('Permission')) {
-            errorMessage = currentLanguage === 'tr' 
-              ? 'Bildirim izni verilmedi. Ayarlar > Rhythm > Bildirimler bölümünden izin verebilirsiniz.'
-              : 'Notification permission not granted. You can enable it in Settings > Rhythm > Notifications.';
-          } else if (errorMsg.includes('time') || errorMsg.includes('invalid')) {
-            errorMessage = currentLanguage === 'tr'
-              ? `Geçersiz saat formatı: ${newReminder.time}. Lütfen "HH:MM" formatında girin (örn: 09:00).`
-              : `Invalid time format: ${newReminder.time}. Please enter in "HH:MM" format (e.g., 09:00).`;
-          } else {
-            errorMessage = currentLanguage === 'tr'
-              ? `Bildirim planlanırken hata oluştu:\n\n${errorMsg || 'Bilinmeyen hata'}\n\nHatırlatıcı kaydedildi ancak bildirim gelmeyebilir.`
-              : `Error scheduling notification:\n\n${errorMsg || 'Unknown error'}\n\nThe reminder was saved but may not send notifications.`;
-          }
-          
-          Alert.alert(
-            currentLanguage === 'tr' ? '⚠️ Uyarı' : '⚠️ Warning',
-            errorMessage,
-            [{ text: currentLanguage === 'tr' ? 'Tamam' : 'OK' }]
-          );
-        }
-      } else {
-        // Bildirim planlanmadı ama hatırlatıcı kaydedildi
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-      
-      // Reset form
-      setReminderTitle('');
-      setReminderType('daily');
-      setReminderTime('09:00');
-      setReminderStartDate(new Date().toISOString().split('T')[0]);
-      setReminderEndDate(new Date().toISOString().split('T')[0]);
-      setShowAddReminderModal(false);
-    } catch (error) {
-      console.error('Error adding reminder:', error);
-      // Hata durumunda modal'ı kapatma, kullanıcı tekrar deneyebilsin
-    }
-  };
-
   // Memoize getFilteredTasks function to prevent recreation on every render
   const getFilteredTasks = useCallback(() => {
     switch (activeTab) {
@@ -774,6 +611,53 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     return filteredTasks.filter(task => task.isCompleted);
   }, [filteredTasks]);
 
+  const userTaskTitlesForAi = useMemo(() => 
+    filteredTasks.map(t => t.title?.trim()).filter(Boolean) as string[],
+    [filteredTasks]
+  );
+
+  const fetchAiSuggestions = useCallback(async () => {
+    if (!isGeminiAvailable() || aiLoading) return;
+    const today = new Date().toISOString().split('T')[0];
+    try {
+      const lastDate = await AsyncStorage.getItem(AI_SUGGESTIONS_LAST_DATE_KEY);
+      if (lastDate === today) {
+        const cached = await AsyncStorage.getItem(AI_SUGGESTIONS_CACHE_KEY);
+        if (cached) {
+          const { date, suggestions } = JSON.parse(cached);
+          if (date === today && Array.isArray(suggestions)) {
+            setAiSuggestions(suggestions);
+            setAiFetched(true);
+            return;
+          }
+        }
+        setAiFetched(true);
+        setAiSuggestions([]);
+        setAiQuotaUsedToday(true);
+        return;
+      }
+    setAiQuotaUsedToday(false);
+    } catch (_) { /* ignore cache read errors */ }
+    setAiLoading(true);
+    setAiSuggestions([]);
+    try {
+      const suggestions = await suggestTasks(
+        userTaskTitlesForAi.length > 0 ? userTaskTitlesForAi : undefined,
+        userGoalsForAi.length > 0 ? userGoalsForAi : undefined
+      );
+      const list = suggestions || [];
+      setAiSuggestions(list);
+      setAiFetched(true);
+      await AsyncStorage.setItem(AI_SUGGESTIONS_LAST_DATE_KEY, today);
+      await AsyncStorage.setItem(AI_SUGGESTIONS_CACHE_KEY, JSON.stringify({ date: today, suggestions: list }));
+    } catch (e) {
+      console.warn('AI suggestions error:', e);
+      setAiSuggestions([]);
+    } finally {
+      setAiLoading(false);
+    }
+  }, [userTaskTitlesForAi, userGoalsForAi, aiLoading]);
+
   // CRITICAL FIX: Memoize selectedTaskTitle to prevent recalculation on every render
   const selectedTaskTitle = useMemo(() => {
     if (selectedTaskId) {
@@ -822,76 +706,68 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     scrollContent: {
       paddingBottom: 100,
     },
-    
-    // Gün Özeti Kartı
-    summaryCard: {
-      margin: 20,
-      borderRadius: 20,
-      padding: 24,
-      backgroundColor: currentTheme.colors.card,
-      shadowColor: 'rgba(0,0,0,0.25)',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 1,
-      shadowRadius: 10,
-      elevation: 8,
-    },
-    summaryTitle: {
-      fontSize: 24,
-      fontWeight: '700',
-      color: currentTheme.colors.text,
-      marginBottom: 20,
-      fontFamily: 'Poppins_700Bold',
-    },
-    statsRow: {
+    quickAddBar: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 20,
+      alignItems: 'center',
+      gap: 12,
+      marginHorizontal: 20,
+      marginBottom: 16,
+      paddingVertical: 16,
+      paddingHorizontal: 20,
+      backgroundColor: currentTheme.colors.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
     },
-    statItem: {
+    quickAddBarText: {
+      fontSize: 16,
+      color: currentTheme.colors.secondary,
+      fontFamily: 'Poppins_500Medium',
+      flex: 1,
+    },
+    summaryBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginHorizontal: 20,
+      marginBottom: 16,
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+      backgroundColor: currentTheme.colors.card,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    summaryBarStats: {
+      flexDirection: 'row',
       alignItems: 'center',
       flex: 1,
     },
-    statNumber: {
-      fontSize: 20,
-      fontWeight: '700',
-      color: currentTheme.colors.primary,
-      fontFamily: 'Poppins_700Bold',
-    },
-    statLabel: {
+    summaryBarText: {
       fontSize: 14,
-      color: currentTheme.colors.muted,
-      marginTop: 4,
+      fontWeight: '600',
+      color: currentTheme.colors.text,
+      fontFamily: 'Poppins_600SemiBold',
+    },
+    summaryBarDot: {
+      fontSize: 14,
+      color: currentTheme.colors.secondary,
+      marginHorizontal: 4,
+    },
+    summaryBarLabel: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
       fontFamily: 'Poppins_400Regular',
     },
-    buttonsRow: {
-      flexDirection: 'row',
-      gap: 12,
-    },
-    actionButton: {
-      flex: 1,
-      height: 52,
-      borderRadius: 26,
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: currentTheme.colors.primary,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.3,
-      shadowRadius: 12,
-      elevation: 8,
-    },
-    actionButtonText: {
-      fontSize: 16,
-      fontWeight: '700',
-      color: currentTheme.colors.background,
-      fontFamily: 'Poppins_700Bold',
-      textAlign: 'center',
-      width: '100%',
+    summaryBarReminderBtn: {
+      padding: 4,
     },
 
     // Görevler Bölümü
     tasksSection: {
       margin: 20,
       marginTop: 0,
+      marginBottom: 8,
     },
     sectionTitle: {
       fontSize: 22,
@@ -912,23 +788,29 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       borderRadius: 16,
       padding: 3,
       paddingHorizontal: 2,
-      marginBottom: 20,
+      marginBottom: 12,
       alignItems: 'center',
     },
     tab: {
       flex: 1,
-      paddingVertical: 6,
+      paddingVertical: 10,
       paddingHorizontal: 1,
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: 12,
       minWidth: 0,
     },
+    tabFilterBtn: {
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
     activeTab: {
       backgroundColor: currentTheme.colors.primary,
     },
     tabText: {
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '500',
       color: currentTheme.colors.secondary,
       fontFamily: 'Poppins_500Medium',
@@ -939,11 +821,149 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       fontWeight: '600',
       fontFamily: 'Poppins_600SemiBold',
     },
-    taskCard: {
+    tabContainerSecondary: {
+      flexDirection: 'row',
+      marginBottom: 16,
+      gap: 8,
+      justifyContent: 'center',
+    },
+    tabSecondary: {
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      borderRadius: 20,
+      backgroundColor: currentTheme.colors.card,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    activeTabSecondary: {
+      backgroundColor: currentTheme.colors.primary + '25',
+      borderColor: currentTheme.colors.primary,
+    },
+    tabTextSecondary: {
+      fontSize: 12,
+      fontWeight: '500',
+      color: currentTheme.colors.secondary,
+      fontFamily: 'Poppins_500Medium',
+    },
+    activeTabTextSecondary: {
+      color: currentTheme.colors.primary,
+      fontWeight: '600',
+      fontFamily: 'Poppins_600SemiBold',
+    },
+    aiSuggestionsCard: {
       backgroundColor: currentTheme.colors.card,
       borderRadius: 16,
       padding: 16,
+      marginBottom: 20,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+    },
+    aiSuggestionsHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 0,
+    },
+    aiSuggestionsHeaderRight: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    aiSuggestionsToggleText: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
+      fontFamily: 'Poppins_500Medium',
+    },
+    aiSuggestionsTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: currentTheme.colors.text,
+      marginBottom: 4,
+      fontFamily: 'Poppins_600SemiBold',
+    },
+    aiSuggestionsSubtitle: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
       marginBottom: 12,
+      marginTop: 4,
+    },
+    aiSuggestionsButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      backgroundColor: currentTheme.colors.primary,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+    },
+    aiSuggestionsButtonText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background),
+    },
+    aiSuggestionsLoading: {
+      fontSize: 14,
+      color: currentTheme.colors.secondary,
+      textAlign: 'center',
+      paddingVertical: 12,
+    },
+    aiSuggestionsList: {
+      gap: 8,
+    },
+    aiSuggestionItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: currentTheme.colors.background,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+      marginBottom: 8,
+    },
+    aiSuggestionText: {
+      flex: 1,
+      fontSize: 14,
+      color: currentTheme.colors.text,
+      marginRight: 12,
+    },
+    aiSuggestionAddBtn: {
+      backgroundColor: currentTheme.colors.primary,
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      borderRadius: 8,
+    },
+    aiSuggestionAddBtnText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: getButtonTextColor(currentTheme.colors.primary, currentTheme.colors.background),
+    },
+    aiSuggestionsOncePerDay: {
+      fontSize: 11,
+      color: currentTheme.colors.muted,
+      marginTop: 8,
+      textAlign: 'center',
+      fontFamily: 'Poppins_400Regular',
+    },
+    aiSuggestionsEmpty: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
+      textAlign: 'center',
+      paddingVertical: 8,
+    },
+    aiSuggestionsUnavailable: {
+      fontSize: 13,
+      color: currentTheme.colors.secondary,
+      textAlign: 'center',
+      paddingVertical: 12,
+    },
+    taskCard: {
+      backgroundColor: currentTheme.colors.card,
+      borderRadius: 12,
+      padding: 10,
+      marginBottom: 8,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -956,37 +976,42 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       flex: 1,
     },
     taskEmoji: {
-      fontSize: 24,
-      marginRight: 12,
+      fontSize: 18,
+      marginRight: 8,
     },
     taskContent: {
       flex: 1,
     },
     taskTitle: {
-      fontSize: 16,
+      fontSize: 14,
       fontWeight: '600',
       color: currentTheme.colors.text,
-      marginBottom: 4,
+      marginBottom: 2,
       fontFamily: 'Poppins_600SemiBold',
     },
     taskDetails: {
-      fontSize: 14,
+      fontSize: 12,
       color: currentTheme.colors.muted,
       fontFamily: 'Poppins_400Regular',
     },
     taskTime: {
-      fontSize: 12,
+      fontSize: 11,
       color: currentTheme.colors.muted,
-      marginTop: 4,
+      marginTop: 2,
       fontFamily: 'Poppins_400Regular',
     },
     completeButton: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
       backgroundColor: currentTheme.colors.success,
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    completeButtonPending: {
+      backgroundColor: 'transparent',
+      borderWidth: 2,
+      borderColor: currentTheme.colors.border,
     },
     progressBar: {
       height: 6,
@@ -994,52 +1019,60 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       borderRadius: 3,
       marginTop: 16,
     },
-
-    // Hatırlatıcılar Bölümü
-    remindersSection: {
-      margin: 20,
-      marginTop: 0,
-    },
-    remindersHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      marginBottom: 16,
-    },
-    toggleButton: {
-      padding: 8,
-    },
-    reminderCard: {
-      backgroundColor: currentTheme.colors.card,
-      borderRadius: 12,
-      padding: 12,
-      marginBottom: 8,
-      flexDirection: 'row',
-      alignItems: 'center',
-      shadowColor: 'rgba(0,0,0,0.25)',
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 1,
-      shadowRadius: 2,
-      elevation: 2,
-    },
-    reminderEmoji: {
-      fontSize: 20,
-      marginRight: 12,
-    },
-    reminderContent: {
+    filterModalOverlay: {
       flex: 1,
+      backgroundColor: currentTheme.colors.background + 'E6',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
     },
-    reminderTitle: {
-      fontSize: 14,
-      fontWeight: '600',
+    filterModalCard: {
+      backgroundColor: currentTheme.colors.card,
+      borderRadius: 14,
+      padding: 0,
+      width: '100%',
+      maxWidth: 320,
+      borderWidth: 1,
+      borderColor: currentTheme.colors.border,
+      overflow: 'hidden',
+      shadowColor: currentTheme.colors.text,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.15,
+      shadowRadius: 12,
+      elevation: 8,
+    },
+    filterModalTitle: {
+      fontSize: 16,
+      fontWeight: '700',
       color: currentTheme.colors.text,
-      fontFamily: 'Poppins_600SemiBold',
+      paddingVertical: 14,
+      paddingHorizontal: 18,
+      borderBottomWidth: 1,
+      borderBottomColor: currentTheme.colors.border,
+      textAlign: 'center',
     },
-    reminderTime: {
-      fontSize: 12,
-      color: currentTheme.colors.muted,
-      marginTop: 2,
-      fontFamily: 'Poppins_400Regular',
+    filterModalOption: {
+      paddingVertical: 14,
+      paddingHorizontal: 18,
+      borderBottomWidth: 1,
+      borderBottomColor: currentTheme.colors.border + '60',
+    },
+    filterModalOptionText: {
+      fontSize: 15,
+      color: currentTheme.colors.primary,
+      fontWeight: '500',
+    },
+    filterModalCancel: {
+      paddingVertical: 14,
+      paddingHorizontal: 18,
+      borderTopWidth: 1,
+      borderTopColor: currentTheme.colors.border,
+    },
+    filterModalCancelText: {
+      fontSize: 15,
+      color: currentTheme.colors.text,
+      fontWeight: '600',
+      textAlign: 'center',
     },
 
     // Empty States
@@ -1191,10 +1224,10 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
     floatingTimerButton: {
       position: 'absolute',
       bottom: 100,
-      right: 20,
-      width: 64,
-      height: 64,
-      borderRadius: 32,
+      right: 16,
+      width: 52,
+      height: 52,
+      borderRadius: 26,
       backgroundColor: currentTheme.colors.primary,
       justifyContent: 'center',
       alignItems: 'center',
@@ -1297,7 +1330,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
       {/* Header */}
       <View style={dynamicStyles.header}>
         <Text style={dynamicStyles.headerTitle}>
-          {t('tasks.tasksAndReminders')}
+          {t('tasks.title')}
         </Text>
       </View>
 
@@ -1306,64 +1339,23 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
         contentContainerStyle={dynamicStyles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Gün Özeti Kartı */}
-        <View style={dynamicStyles.summaryCard}>
-          <Text style={dynamicStyles.summaryTitle}>
-            🎯 {t('dashboard.today')}
-          </Text>
-          
-          <View style={dynamicStyles.statsRow}>
-            <View style={dynamicStyles.statItem}>
-              <Text style={dynamicStyles.statNumber}>{completedCount}/{todayTasks.length}</Text>
-              <Text style={dynamicStyles.statLabel}>
-                {t('navigation.tasks')}
-              </Text>
-            </View>
-            <View style={dynamicStyles.statItem}>
-              <FocusTimeDisplay />
-              <Text style={dynamicStyles.statLabel}>
-                {t('health.focus')}
-              </Text>
-            </View>
-          </View>
+        {/* Tek giriş noktası: görev ekle */}
+        <TouchableOpacity
+          style={dynamicStyles.quickAddBar}
+          onPress={handleAddTask}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="add-circle-outline" size={24} color={currentTheme.colors.primary} />
+          <Text style={dynamicStyles.quickAddBarText}>{t('tasks.quickAddPlaceholder')}</Text>
+        </TouchableOpacity>
 
-          <View style={dynamicStyles.buttonsRow}>
-            <TouchableOpacity 
-              style={[dynamicStyles.actionButton, { backgroundColor: currentTheme.colors.primary }]}
-              onPress={handleAddTask}
-              activeOpacity={0.8}
-            >
-              <Text style={dynamicStyles.actionButtonText}>
-                + {t('tasks.addTask')}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-              style={[dynamicStyles.actionButton, { backgroundColor: currentTheme.colors.accent }]}
-              onPress={handleAddReminder}
-              activeOpacity={0.8}
-            >
-              <Text style={dynamicStyles.actionButtonText}>+ {t('reminders.addReminder')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Görevler Bölümü */}
+        {/* Görevler: sadece ana sekmeler + liste */}
         <View style={dynamicStyles.tasksSection}>
-          <Text style={dynamicStyles.sectionTitle}>
-            🎯 {t('tasks.title')}
-          </Text>
-          <Text style={dynamicStyles.sectionSubtitle}>
-            Bugünkü adımların, yarınki hikayen.
-          </Text>
-          
+          {/* Tek satır: Günlük | Tümü | ⋯ (filtre menüsü) */}
           <View style={dynamicStyles.tabContainer}>
             {[
-              { key: 'daily', label: t('tasks.daily'), emoji: '📅' },
-              { key: 'weekly', label: t('tasks.weekly'), emoji: '📆' },
-              { key: 'monthly', label: t('tasks.monthly'), emoji: '🗓️' },
-              { key: 'future', label: t('tasks.future'), emoji: '🎯' },
-              { key: 'all', label: t('tasks.all'), emoji: '' },
+              { key: 'daily', label: t('tasks.daily') },
+              { key: 'all', label: t('tasks.all') },
             ].map((tab) => (
               <TouchableOpacity
                 key={tab.key}
@@ -1379,10 +1371,71 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
                   numberOfLines={1}
                   ellipsizeMode="tail"
                 >
-                  {tab.emoji ? `${tab.emoji} ` : ''}{tab.label}
+                  {tab.label}
                 </Text>
               </TouchableOpacity>
             ))}
+            <TouchableOpacity
+              style={dynamicStyles.tabFilterBtn}
+              onPress={() => setShowFilterMenu(true)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="options-outline" size={20} color={currentTheme.colors.secondary} />
+            </TouchableOpacity>
+          </View>
+
+          {/* AI Görev Önerileri - toplanabilir */}
+          <View style={dynamicStyles.aiSuggestionsCard}>
+            <TouchableOpacity
+              style={dynamicStyles.aiSuggestionsHeaderRow}
+              onPress={() => setAiCardExpanded(!aiCardExpanded)}
+              activeOpacity={0.7}
+            >
+              <Text style={dynamicStyles.aiSuggestionsTitle}>{t('tasks.aiSuggestionsTitle')}</Text>
+              <View style={dynamicStyles.aiSuggestionsHeaderRight}>
+                <Text style={dynamicStyles.aiSuggestionsToggleText}>
+                  {aiCardExpanded ? t('tasks.aiSuggestionsHide') : t('tasks.aiSuggestionsShow')}
+                </Text>
+                <Ionicons
+                  name={aiCardExpanded ? 'chevron-up' : 'chevron-down'}
+                  size={20}
+                  color={currentTheme.colors.secondary}
+                />
+              </View>
+            </TouchableOpacity>
+            {aiCardExpanded && (
+              <>
+                <Text style={dynamicStyles.aiSuggestionsSubtitle}>{t('tasks.aiSuggestionsSubtitle')}</Text>
+                {!isGeminiAvailable() ? (
+                  <Text style={dynamicStyles.aiSuggestionsUnavailable}>{t('tasks.aiSuggestionsUnavailable')}</Text>
+                ) : !aiFetched && !aiLoading ? (
+                  <TouchableOpacity style={dynamicStyles.aiSuggestionsButton} onPress={fetchAiSuggestions} activeOpacity={0.8}>
+                    <Ionicons name="sparkles" size={20} color={currentTheme.colors.background} />
+                    <Text style={dynamicStyles.aiSuggestionsButtonText}>{t('tasks.aiSuggestionsGet')}</Text>
+                  </TouchableOpacity>
+                ) : aiLoading ? (
+                  <Text style={dynamicStyles.aiSuggestionsLoading}>{t('tasks.aiSuggestionsLoading')}</Text>
+                ) : aiSuggestions.length > 0 ? (
+                  <>
+                    <View style={dynamicStyles.aiSuggestionsList}>
+                      {aiSuggestions.map((suggestion, index) => (
+                        <View key={index} style={dynamicStyles.aiSuggestionItem}>
+                          <Text style={dynamicStyles.aiSuggestionText} numberOfLines={2}>{suggestion}</Text>
+                          <TouchableOpacity style={dynamicStyles.aiSuggestionAddBtn} onPress={() => addSuggestionAsTask(suggestion)}>
+                            <Text style={dynamicStyles.aiSuggestionAddBtnText}>{t('tasks.aiSuggestionsAdd')}</Text>
+                          </TouchableOpacity>
+                        </View>
+                      ))}
+                    </View>
+                    <Text style={dynamicStyles.aiSuggestionsOncePerDay}>{t('tasks.aiSuggestionsOncePerDay')}</Text>
+                  </>
+                ) : aiQuotaUsedToday ? (
+                  <Text style={dynamicStyles.aiSuggestionsEmpty}>{t('tasks.aiSuggestionsUsedToday')}</Text>
+                ) : (
+                  <Text style={dynamicStyles.aiSuggestionsEmpty}>{t('tasks.aiSuggestionsEmpty')}</Text>
+                )}
+              </>
+            )}
           </View>
 
           <Animated.View style={{ opacity: fadeAnim }}>
@@ -1397,163 +1450,164 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
                 </Text>
               </View>
             ) : (
-              <>
-                {/* Bekleyen Görevler */}
-                {pendingTasks.filter(t => t.title && t.title.trim().length > 0).length > 0 && (
-                  <View>
-                    <Text style={dynamicStyles.subsectionTitle}>🔄 {t('tasks.pending')}</Text>
-                    {pendingTasks.filter(t => t.title && t.title.trim().length > 0).map((task) => (
-                      <TouchableOpacity
-                        key={task.id}
-                        style={[
-                          dynamicStyles.taskCard,
-                          selectedTaskId === task.id && {
-                            borderWidth: 3,
-                            borderColor: currentTheme.colors.primary,
-                            backgroundColor: currentTheme.colors.primary + '15',
-                            shadowColor: currentTheme.colors.primary,
-                            shadowOffset: { width: 0, height: 4 },
-                            shadowOpacity: 0.3,
-                            shadowRadius: 8,
-                            elevation: 6,
-                          }
-                        ]}
-                        onPress={() => {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                          const newSelectedId = selectedTaskId === task.id ? null : task.id;
-                          setSelectedTaskId(newSelectedId);
-                          console.log('📌 Görev seçildi:', newSelectedId ? task.title : 'Seçim kaldırıldı');
-                        }}
-                        activeOpacity={0.7}
-                      >
-                        <View style={dynamicStyles.taskLeft}>
-                          <Text style={dynamicStyles.taskEmoji}>{task.emoji}</Text>
-                          <View style={dynamicStyles.taskContent}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                              <Text style={dynamicStyles.taskTitle}>
-                                {task.title?.trim() || 'İsimsiz Görev'}
-                              </Text>
-                              {selectedTaskId === task.id && (
-                                <View style={{
-                                  backgroundColor: currentTheme.colors.primary,
-                                  borderRadius: 10,
-                                  paddingHorizontal: 8,
-                                  paddingVertical: 2,
-                                }}>
-                                  <Text style={{
-                                    color: currentTheme.colors.background,
-                                    fontSize: 10,
-                                    fontWeight: '700',
-                                  }}>
-                                    🎯
-                                  </Text>
-                                </View>
-                              )}
-                            </View>
-                            <Text style={dynamicStyles.taskDetails}>
-                              {task.category} • {task.estimatedTime || '15 dk'}
+              <View>
+                {/* Tek liste: tike basınca yerinde üstü çizilir */}
+                {filteredTasks.filter(t => t.title && t.title.trim().length > 0).map((task) => {
+                  const isCompleted = task.isCompleted;
+                  return (
+                    <TouchableOpacity
+                      key={task.id}
+                      style={[
+                        dynamicStyles.taskCard,
+                        isCompleted && dynamicStyles.completedTaskCard,
+                        selectedTaskId === task.id && !isCompleted && {
+                          borderWidth: 3,
+                          borderColor: currentTheme.colors.primary,
+                          backgroundColor: currentTheme.colors.primary + '15',
+                          shadowColor: currentTheme.colors.primary,
+                          shadowOffset: { width: 0, height: 4 },
+                          shadowOpacity: 0.3,
+                          shadowRadius: 8,
+                          elevation: 6,
+                        }
+                      ]}
+                      onPress={() => {
+                        if (isCompleted) return;
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        const newSelectedId = selectedTaskId === task.id ? null : task.id;
+                        setSelectedTaskId(newSelectedId);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <View style={dynamicStyles.taskLeft}>
+                        <Text style={dynamicStyles.taskEmoji}>{task.emoji}</Text>
+                        <View style={dynamicStyles.taskContent}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Text style={[
+                              dynamicStyles.taskTitle,
+                              isCompleted && dynamicStyles.completedTaskTitle
+                            ]}>
+                              {task.title?.trim() || 'İsimsiz Görev'}
                             </Text>
-                            <Text style={dynamicStyles.taskTime}>⏰ {task.estimatedTime || '08:00'}</Text>
+                            {selectedTaskId === task.id && !isCompleted && (
+                              <View style={{
+                                backgroundColor: currentTheme.colors.primary,
+                                borderRadius: 10,
+                                paddingHorizontal: 8,
+                                paddingVertical: 2,
+                              }}>
+                                <Text style={{
+                                  color: currentTheme.colors.background,
+                                  fontSize: 10,
+                                  fontWeight: '700',
+                                }}>
+                                  🎯
+                                </Text>
+                              </View>
+                            )}
                           </View>
+                          <Text style={[
+                            dynamicStyles.taskDetails,
+                            isCompleted && dynamicStyles.completedTaskDetails
+                          ]}>
+                            {task.category} • {task.estimatedTime || '15 dk'}
+                          </Text>
+                          <Text style={[
+                            dynamicStyles.taskTime,
+                            isCompleted && dynamicStyles.completedTaskTime
+                          ]}>⏰ {task.estimatedTime || '08:00'}</Text>
                         </View>
+                      </View>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <TouchableOpacity
-                          style={dynamicStyles.completeButton}
+                          style={{
+                            width: 28,
+                            height: 28,
+                            borderRadius: 14,
+                            backgroundColor: currentTheme.colors.danger + '20',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            handleDeleteTask(task.id);
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <Ionicons name="trash-outline" size={16} color={currentTheme.colors.danger} />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={[
+                            dynamicStyles.completeButton,
+                            !isCompleted && dynamicStyles.completeButtonPending,
+                            isCompleted && dynamicStyles.completedButton,
+                          ]}
                           onPress={(e) => {
                             e.stopPropagation();
                             handleTaskComplete(task.id);
                           }}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="checkmark" size={20} color={currentTheme.colors.background} />
-                        </TouchableOpacity>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
-
-                {/* Tamamlanan Görevler */}
-                {completedTasks.filter(t => t.title && t.title.trim().length > 0).length > 0 && (
-                  <View>
-                    <Text style={dynamicStyles.subsectionTitle}>✅ {t('tasks.completed')}</Text>
-                    {completedTasks.filter(t => t.title && t.title.trim().length > 0).map((task) => (
-                      <View key={task.id} style={[dynamicStyles.taskCard, dynamicStyles.completedTaskCard]}>
-                        <View style={dynamicStyles.taskLeft}>
-                          <Text style={dynamicStyles.taskEmoji}>{task.emoji}</Text>
-                          <View style={dynamicStyles.taskContent}>
-                            <Text style={[dynamicStyles.taskTitle, dynamicStyles.completedTaskTitle]}>
-                              {task.title?.trim() || 'İsimsiz Görev'}
-                            </Text>
-                            <Text style={[dynamicStyles.taskDetails, dynamicStyles.completedTaskDetails]}>
-                              {task.category} • {task.estimatedTime || '15 dk'}
-                            </Text>
-                            <Text style={[dynamicStyles.taskTime, dynamicStyles.completedTaskTime]}>⏰ {task.estimatedTime || '08:00'}</Text>
-                          </View>
-                        </View>
-                        <TouchableOpacity
-                          style={[dynamicStyles.completeButton, dynamicStyles.completedButton]}
-                          onPress={() => handleTaskComplete(task.id)}
-                          activeOpacity={0.7}
-                        >
-                          <Ionicons name="checkmark" size={20} color={currentTheme.colors.background} />
+                          {isCompleted && (
+                            <Ionicons name="checkmark" size={16} color={currentTheme.colors.background} />
+                          )}
                         </TouchableOpacity>
                       </View>
-                    ))}
-                  </View>
-                )}
-
-              </>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             )}
           </Animated.View>
         </View>
 
-        {/* Hatırlatıcılar Bölümü */}
-        <View style={dynamicStyles.remindersSection}>
-          <View style={dynamicStyles.remindersHeader}>
-            <Text style={dynamicStyles.sectionTitle}>🔔 {t('reminders.reminders')}</Text>
-            <TouchableOpacity
-              style={dynamicStyles.toggleButton}
-              onPress={() => setShowReminders(!showReminders)}
-              activeOpacity={0.7}
-            >
-              <Ionicons 
-                name={showReminders ? "chevron-up" : "chevron-down"} 
-                size={24} 
-                color={currentTheme.colors.muted} 
-              />
-            </TouchableOpacity>
-          </View>
-
-          {showReminders && (
-            <Animated.View style={{ width: '100%' }}>
-              {upcomingReminders.length === 0 ? (
-                <View style={[dynamicStyles.emptyState, { width: '100%', paddingHorizontal: 20 }]}>
-                  <Text style={dynamicStyles.emptyIcon}>🔔</Text>
-                  <Text style={dynamicStyles.emptyTitle}>{t('reminders.noReminders')}</Text>
-                  <Text style={dynamicStyles.emptyMessage}>{t('reminders.addFirstReminder')}</Text>
-                </View>
-              ) : (
-                upcomingReminders.slice(0, 3).map((reminder) => (
-                  <TouchableOpacity 
-                    key={reminder.id} 
-                    style={dynamicStyles.reminderCard}
-                    onPress={() => navigation.navigate('Reminders')}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={dynamicStyles.reminderEmoji}>{reminder.emoji || '🔔'}</Text>
-                    <View style={dynamicStyles.reminderContent}>
-                      <Text style={dynamicStyles.reminderTitle}>{reminder.title}</Text>
-                      <Text style={dynamicStyles.reminderTime}>
-                        {reminder.time || '15 dk kaldı'}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                ))
-              )}
-            </Animated.View>
-          )}
-        </View>
-
       </ScrollView>
+
+      {/* Filtre menüsü - temaya uyumlu modal */}
+      <Modal
+        visible={showFilterMenu}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowFilterMenu(false)}
+      >
+        <TouchableOpacity
+          style={dynamicStyles.filterModalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowFilterMenu(false)}
+        >
+          <TouchableOpacity
+            activeOpacity={1}
+            style={dynamicStyles.filterModalCard}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <Text style={dynamicStyles.filterModalTitle}>{t('tasks.filterBy')}</Text>
+            <TouchableOpacity
+              style={dynamicStyles.filterModalOption}
+              onPress={() => { handleTabChange('weekly'); setShowFilterMenu(false); }}
+            >
+              <Text style={dynamicStyles.filterModalOptionText}>{t('tasks.weekly')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={dynamicStyles.filterModalOption}
+              onPress={() => { handleTabChange('monthly'); setShowFilterMenu(false); }}
+            >
+              <Text style={dynamicStyles.filterModalOptionText}>{t('tasks.monthly')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={dynamicStyles.filterModalOption}
+              onPress={() => { handleTabChange('future'); setShowFilterMenu(false); }}
+            >
+              <Text style={dynamicStyles.filterModalOptionText}>{t('tasks.future')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={dynamicStyles.filterModalCancel}
+              onPress={() => setShowFilterMenu(false)}
+            >
+              <Text style={dynamicStyles.filterModalCancelText}>{t('common.cancel')}</Text>
+            </TouchableOpacity>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
 
       {/* Add Task Modal */}
       <Modal
@@ -1796,133 +1850,8 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Add Reminder Modal */}
-      <Modal
-        visible={showAddReminderModal && !showFocusMode}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowAddReminderModal(false)}
-      >
-        <KeyboardAvoidingView 
-          style={dynamicStyles.modalOverlay}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        >
-          <View style={dynamicStyles.modalContent}>
-            <Text style={dynamicStyles.modalTitle}>🔔 {t('reminders.addReminder')}</Text>
-            
-            <ScrollView
-              style={{ maxHeight: 400 }}
-              contentContainerStyle={{ paddingBottom: 20 }}
-              showsVerticalScrollIndicator={true}
-              keyboardShouldPersistTaps="handled"
-              nestedScrollEnabled={true}
-            >
-            <View style={dynamicStyles.inputGroup}>
-              <Text style={dynamicStyles.inputLabel}>{t('reminders.reminderTitle')}</Text>
-              <TextInput
-                style={dynamicStyles.textInput}
-                value={reminderTitle}
-                onChangeText={setReminderTitle}
-                placeholder={t('reminders.reminderTitle')}
-                placeholderTextColor={currentTheme.colors.muted}
-              />
-            </View>
-
-            <View style={dynamicStyles.inputGroup}>
-              <Text style={dynamicStyles.inputLabel}>{t('reminders.reminderType')}</Text>
-              <View style={dynamicStyles.frequencyContainer}>
-                {[
-                  { key: 'daily', label: t('reminders.daily'), emoji: '📅', description: t('reminders.dailyDescription') },
-                  { key: 'dateRange', label: t('reminders.dateRange'), emoji: '📆', description: t('reminders.dateRangeDescription') },
-                ].map((type) => (
-                  <TouchableOpacity
-                    key={type.key}
-                    style={[
-                      dynamicStyles.frequencyButton,
-                      reminderType === type.key && dynamicStyles.frequencyButtonActive
-                    ]}
-                    onPress={() => setReminderType(type.key as any)}
-                  >
-                    <Text style={dynamicStyles.frequencyButtonEmoji}>
-                      {type.emoji}
-                    </Text>
-                    <Text style={[
-                      dynamicStyles.frequencyButtonText,
-                      reminderType === type.key && dynamicStyles.frequencyButtonTextActive
-                    ]}>
-                      {type.label}
-                    </Text>
-                    <Text style={[
-                      dynamicStyles.frequencyButtonText,
-                      { fontSize: 9, marginTop: 2, opacity: 0.7 }
-                    ]}>
-                      {type.description}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <View style={dynamicStyles.inputGroup}>
-              <TimePicker
-                selectedTime={reminderTime}
-                onTimeSelect={setReminderTime}
-                label={t('reminders.reminderTime')}
-                placeholder="09:00"
-              />
-            </View>
-
-            {reminderType === 'dateRange' && (
-              <>
-                <View style={dynamicStyles.inputGroup}>
-                  <Text style={dynamicStyles.inputLabel}>{t('reminders.startDate')}</Text>
-                  <TextInput
-                    style={dynamicStyles.textInput}
-                    value={reminderStartDate}
-                    onChangeText={setReminderStartDate}
-                    placeholder={t('tasks.dateFormatPlaceholder')}
-                    placeholderTextColor={currentTheme.colors.muted}
-                  />
-                </View>
-
-                <View style={dynamicStyles.inputGroup}>
-                  <Text style={dynamicStyles.inputLabel}>{t('reminders.endDate')}</Text>
-                  <TextInput
-                    style={dynamicStyles.textInput}
-                    value={reminderEndDate}
-                    onChangeText={setReminderEndDate}
-                    placeholder={t('tasks.dateFormatPlaceholder')}
-                    placeholderTextColor={currentTheme.colors.muted}
-                  />
-                </View>
-              </>
-            )}
-            </ScrollView>
-            
-            <View style={dynamicStyles.modalButtons}>
-              <TouchableOpacity
-                style={[dynamicStyles.modalButton, dynamicStyles.modalButtonSecondary]}
-                onPress={() => setShowAddReminderModal(false)}
-              >
-                <Text style={[dynamicStyles.modalButtonText, dynamicStyles.modalButtonTextSecondary]}>
-                  {t('common.cancel')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[dynamicStyles.modalButton, dynamicStyles.modalButtonPrimary]}
-                onPress={handleSaveReminder}
-              >
-                <Text style={[dynamicStyles.modalButtonText, dynamicStyles.modalButtonTextPrimary]}>
-                  {t('common.save')}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* Floating Timer Button - Only on Tasks Screen */}
+      {/* Floating Timer - sadece görev seçiliyken göster, sayfa sade kalsın */}
+      {selectedTaskId != null && (
       <TouchableOpacity
         style={dynamicStyles.floatingTimerButton}
         onPress={() => {
@@ -1943,6 +1872,7 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
           onPress={() => setShowFocusMode(true)}
         />
       </TouchableOpacity>
+      )}
 
       {/* Focus Mode Modal */}
       {/* CRITICAL FIX: Only render Modal when showFocusMode is true to prevent performance issues */}
@@ -1975,6 +1905,31 @@ export default function TasksAndRemindersScreen({ navigation }: TasksAndReminder
           onComplete={tour.handleComplete}
         />
       )}
+
+      {/* Görev silme onayı - temaya uyumlu */}
+      <CustomAlert
+        visible={showDeleteTaskConfirm}
+        title={t('tasks.deleteTask')}
+        message={t('tasks.confirmDeleteTask')}
+        type="warning"
+        primaryButton={{
+          text: t('common.delete'),
+          onPress: handleConfirmDeleteTask,
+          style: 'danger',
+        }}
+        secondaryButton={{
+          text: t('common.cancel'),
+          onPress: () => {
+            setShowDeleteTaskConfirm(false);
+            setDeleteTaskId(null);
+          },
+          style: 'secondary',
+        }}
+        onClose={() => {
+          setShowDeleteTaskConfirm(false);
+          setDeleteTaskId(null);
+        }}
+      />
 
       {/* Reminder Success Modal - Sadece ilk hatırlatıcı eklendiğinde */}
       {reminderSuccessData && (

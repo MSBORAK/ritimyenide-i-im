@@ -10,6 +10,9 @@ import {
 } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useAuth } from '../contexts/AuthContext';
+import { useDiary } from '../hooks/useDiary';
+import { CustomAlert } from '../components/CustomAlert';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DiaryEntry } from '../types';
@@ -28,11 +31,26 @@ interface DiaryDetailScreenProps {
 }
 
 export default function DiaryDetailScreen({ navigation, route }: DiaryDetailScreenProps) {
+  const { user } = useAuth();
   const { currentTheme } = useTheme();
   const { t, currentLanguage } = useLanguage();
+  const { deleteEntry } = useDiary(user?.uid);
   const locale = currentLanguage === 'tr' ? 'tr-TR' : currentLanguage === 'es' ? 'es-ES' : 'en-US';
   const { entry } = route.params;
   const [questionsExpanded, setQuestionsExpanded] = useState<boolean>(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleConfirmDeleteEntry = async () => {
+    try {
+      await deleteEntry(entry.id);
+      setShowDeleteConfirm(false);
+      navigation.goBack();
+    } catch (e) {
+      setShowDeleteConfirm(false);
+      setDeleteError((e as Error)?.message || t('common.error'));
+    }
+  };
 
   useEffect(() => {
     const loadPref = async () => {
@@ -254,6 +272,12 @@ export default function DiaryDetailScreen({ navigation, route }: DiaryDetailScre
           <Ionicons name="arrow-back" size={20} color={currentTheme.colors.primary} />
         </TouchableOpacity>
         <Text style={dynamicStyles.headerTitle}>{t('diary.diaryDetail')}</Text>
+        <TouchableOpacity
+          style={[dynamicStyles.backButton, { marginRight: 0, marginLeft: 8 }]}
+          onPress={() => setShowDeleteConfirm(true)}
+        >
+          <Ionicons name="trash-outline" size={20} color={currentTheme.colors.danger} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView style={dynamicStyles.content} showsVerticalScrollIndicator={false}>
@@ -333,6 +357,41 @@ export default function DiaryDetailScreen({ navigation, route }: DiaryDetailScre
           </View>
         )}
       </ScrollView>
+
+      {/* Silme onayı - temaya uyumlu */}
+      <CustomAlert
+        visible={showDeleteConfirm}
+        title={t('diary.deleteEntry')}
+        message={t('diary.confirmDeleteEntry')}
+        type="warning"
+        primaryButton={{
+          text: t('common.delete'),
+          onPress: handleConfirmDeleteEntry,
+          style: 'danger',
+        }}
+        secondaryButton={{
+          text: t('common.cancel'),
+          onPress: () => setShowDeleteConfirm(false),
+          style: 'secondary',
+        }}
+        onClose={() => setShowDeleteConfirm(false)}
+      />
+
+      {/* Silme hatası */}
+      {deleteError != null && (
+        <CustomAlert
+          visible={!!deleteError}
+          title={t('common.error')}
+          message={deleteError}
+          type="error"
+          primaryButton={{
+            text: t('common.ok'),
+            onPress: () => setDeleteError(null),
+            style: 'danger',
+          }}
+          onClose={() => setDeleteError(null)}
+        />
+      )}
     </SafeAreaView>
   );
 }

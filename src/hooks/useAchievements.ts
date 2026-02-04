@@ -129,7 +129,7 @@ export const useAchievements = (userId?: string) => {
     {
       id: 'first_streak_3',
       title: currentLanguage === 'en' ? 'Beginning' : currentLanguage === 'es' ? 'Comienzo' : 'Başlangıç',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 3 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 3 días consecutivos!' : '3 gün üst üste günlük yazdın!',
+      description: currentLanguage === 'en' ? 'You took time for yourself for 3 consecutive days!' : currentLanguage === 'es' ? '¡Te dedicaste tiempo 3 días seguidos!' : '3 gün üst üste kendine zaman ayırdın!',
       icon: '🔥',
       category: 'streak',
       requirement: { type: 'streak', value: 3 },
@@ -138,7 +138,7 @@ export const useAchievements = (userId?: string) => {
     {
       id: 'streak_7',
       title: currentLanguage === 'en' ? 'Weekly Master' : currentLanguage === 'es' ? 'Maestro Semanal' : 'Haftalık Usta',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 7 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 7 días consecutivos!' : '7 gün üst üste günlük yazdın!',
+      description: currentLanguage === 'en' ? 'You took time for yourself for 7 consecutive days!' : currentLanguage === 'es' ? '¡Te dedicaste tiempo 7 días seguidos!' : '7 gün üst üste kendine zaman ayırdın!',
       icon: '⭐',
       category: 'streak',
       requirement: { type: 'streak', value: 7 },
@@ -147,7 +147,7 @@ export const useAchievements = (userId?: string) => {
     {
       id: 'streak_14',
       title: currentLanguage === 'en' ? 'Two-Week Hero' : currentLanguage === 'es' ? 'Héroe de Dos Semanas' : 'İki Hafta Kahramanı',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 14 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 14 días consecutivos!' : '14 gün üst üste günlük yazdın!',
+      description: currentLanguage === 'en' ? 'You took time for yourself for 14 consecutive days!' : currentLanguage === 'es' ? '¡Te dedicaste tiempo 14 días seguidos!' : '14 gün üst üste kendine zaman ayırdın!',
       icon: '🏆',
       category: 'streak',
       requirement: { type: 'streak', value: 14 },
@@ -156,7 +156,7 @@ export const useAchievements = (userId?: string) => {
     {
       id: 'streak_30',
       title: currentLanguage === 'en' ? 'Monthly Legend' : currentLanguage === 'es' ? 'Leyenda Mensual' : 'Aylık Efsane',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 30 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 30 días consecutivos!' : '30 gün üst üste günlük yazdın!',
+      description: currentLanguage === 'en' ? 'You took time for yourself for 30 consecutive days!' : currentLanguage === 'es' ? '¡Te dedicaste tiempo 30 días seguidos!' : '30 gün üst üste kendine zaman ayırdın!',
       icon: '👑',
       category: 'streak',
       requirement: { type: 'streak', value: 30 },
@@ -165,7 +165,7 @@ export const useAchievements = (userId?: string) => {
     {
       id: 'streak_100',
       title: currentLanguage === 'en' ? 'Hundred Day Legend' : currentLanguage === 'es' ? 'Leyenda de Cien Días' : 'Yüz Gün Efsanesi',
-      description: currentLanguage === 'en' ? 'You wrote a diary for 100 consecutive days!' : currentLanguage === 'es' ? '¡Escribiste un diario durante 100 días consecutivos!' : '100 gün üst üste günlük yazdın!',
+      description: currentLanguage === 'en' ? 'You took time for yourself for 100 consecutive days!' : currentLanguage === 'es' ? '¡Te dedicaste tiempo 100 días seguidos!' : '100 gün üst üste kendine zaman ayırdın!',
       icon: '💎',
       category: 'streak',
       requirement: { type: 'streak', value: 100 },
